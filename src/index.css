@@ -606,6 +606,18 @@ img {
   color: var(--text-secondary);
 }
 
+.home-card-link {
+  text-decoration: none;
+  color: inherit;
+}
+.home-card-link .home-card {
+  cursor: pointer;
+}
+.home-card-link .home-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+}
+
 @media (min-width: 768px) {
   .hero-title {
     font-size: 48px;
@@ -1808,9 +1820,15 @@ img {
 }
 
 .st-num {
-  width: 28px;
+  width: 40px;
   text-align: center;
   flex-shrink: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .st-num { width: 32px; font-size: 12px; }
+  .st-team { font-size: 12px; }
 }
 
 .st-pts {
@@ -1843,16 +1861,39 @@ img {
 @media (min-width: 768px) {
   .knockout-bracket {
     flex-direction: row;
-    gap: 32px;
-    align-items: flex-start;
+    gap: 16px;
+    align-items: stretch;
   }
 }
 
-.bracket-round {
+.bracket-column {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+}
+
+.bracket-semis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 16px;
+}
+
+.bracket-finals {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+
+@media (min-width: 768px) {
+  .bracket-semis {
+    padding-right: 16px;
+    border-right: 2px solid var(--gold-dark);
+  }
+  .bracket-finals {
+    padding-left: 16px;
+  }
 }
 
 .bracket-round-title {
@@ -1862,7 +1903,7 @@ img {
   text-transform: uppercase;
   letter-spacing: 1px;
   color: var(--text-secondary);
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
 
 .bracket-match-link {

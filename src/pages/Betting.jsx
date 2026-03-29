@@ -35,6 +35,22 @@ export default function Betting() {
     return t.name || `${getPlayerName(t.player1_id)} & ${getPlayerName(t.player2_id)}`;
   };
 
+  // Resolve a bet selection ID to a human-readable name
+  const resolveSelection = (bet) => {
+    const sel = bet.selection;
+    if (!sel) return '?';
+    if (bet.category === 'champion' || bet.category === 'group_winner') return getTeamLabel(sel);
+    if (bet.category === 'top_scorer' || bet.category === 'top_match_scorer') return getPlayerName(sel);
+    if (bet.category === 'match_result') {
+      if (sel === 'draw') return 'Draw';
+      const match = matches?.[bet.match_id];
+      if (sel === 'team1' && match) return getTeamLabel(match.team1_id);
+      if (sel === 'team2' && match) return getTeamLabel(match.team2_id);
+      return sel;
+    }
+    return sel;
+  };
+
   const handlePlaceBet = async () => {
     if (!selectedBet || !amount) return;
     const amt = Number(amount);
@@ -249,7 +265,7 @@ export default function Betting() {
                 <div key={bid} className={`betting-bet-card betting-bet-${bet.status}`}>
                   <div className="betting-bet-info">
                     <span className="betting-bet-category">{bet.category.replace(/_/g, ' ')}</span>
-                    <span className="betting-bet-selection">{bet.selection}</span>
+                    <span className="betting-bet-selection">{resolveSelection(bet)}</span>
                   </div>
                   <div className="betting-bet-numbers">
                     <span>{bet.amount} coins @ {bet.odds}x</span>
@@ -299,7 +315,7 @@ export default function Betting() {
                 <div key={bid} className={`betting-bet-card betting-bet-${bet.status}`}>
                   <div className="betting-bet-info">
                     <span className="admin-table-name">{getPlayerName(bet.player_id)}</span>
-                    <span className="betting-bet-category">{bet.category.replace(/_/g, ' ')} — {bet.selection}</span>
+                    <span className="betting-bet-category">{bet.category.replace(/_/g, ' ')} — {resolveSelection(bet)}</span>
                   </div>
                   <div className="betting-bet-numbers">
                     <span>{bet.amount} @ {bet.odds}x</span>

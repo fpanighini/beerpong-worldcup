@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useFirebaseValue } from '../hooks/useFirebase';
 import Card from '../components/ui/Card';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
@@ -29,22 +30,30 @@ export default function Home() {
       </div>
 
       <div className="home-grid">
-        <Card className="home-card">
-          <h3>Players</h3>
-          <p>View all registered players and their profiles</p>
-        </Card>
-        <Card className="home-card">
-          <h3>Matches</h3>
-          <p>Live scores and match history</p>
-        </Card>
-        <Card className="home-card">
-          <h3>Standings</h3>
-          <p>Group tables and knockout bracket</p>
-        </Card>
-        <Card className="home-card">
-          <h3>Betting</h3>
-          <p>Place your bets and track the leaderboard</p>
-        </Card>
+        <Link to="/players" className="home-card-link">
+          <Card className="home-card">
+            <h3>Players</h3>
+            <p>View all registered players and their profiles</p>
+          </Card>
+        </Link>
+        <Link to="/matches" className="home-card-link">
+          <Card className="home-card">
+            <h3>Matches</h3>
+            <p>Live scores and match history</p>
+          </Card>
+        </Link>
+        <Link to="/bracket" className="home-card-link">
+          <Card className="home-card">
+            <h3>Standings</h3>
+            <p>Group tables and knockout bracket</p>
+          </Card>
+        </Link>
+        <Link to="/betting" className="home-card-link">
+          <Card className="home-card">
+            <h3>Betting</h3>
+            <p>Place your bets and track the leaderboard</p>
+          </Card>
+        </Link>
       </div>
     </div>
   );
