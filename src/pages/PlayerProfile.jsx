@@ -103,6 +103,59 @@ export default function PlayerProfile() {
         </Card>
       )}
 
+      {/* Cup Position Analysis */}
+      {(() => {
+        const cupHits = {};
+        for (const [, match] of matchList) {
+          if (match.status !== 'finished' || match.entered_retroactively) continue;
+          for (const side of ['team1', 'team2']) {
+            const cups = match.cups?.[side];
+            if (!cups) continue;
+            for (const [idx, cup] of Object.entries(cups)) {
+              if (cup.sunk && cup.sunk_by === playerId) {
+                cupHits[idx] = (cupHits[idx] || 0) + 1;
+              }
+            }
+          }
+        }
+        const hasCupData = Object.keys(cupHits).length > 0;
+        if (!hasCupData) return null;
+        const maxHits = Math.max(...Object.values(cupHits), 1);
+        return (
+          <Card>
+            <h3 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 16, marginBottom: 12 }}>
+              Cup Position Heatmap
+            </h3>
+            <div className="cup-layout" style={{ padding: 16 }}>
+              {[[0], [1, 2], [3, 4, 5]].map((row, ri) => (
+                <div key={ri} className="cup-row">
+                  {row.map((idx) => {
+                    const hits = cupHits[idx] || 0;
+                    const intensity = hits / maxHits;
+                    return (
+                      <div key={idx} className="cup" style={{
+                        background: hits > 0
+                          ? `rgba(212, 168, 67, ${0.2 + intensity * 0.6})`
+                          : 'var(--bg-tertiary)',
+                        borderColor: hits > 0 ? 'var(--gold)' : 'rgba(255,255,255,0.1)',
+                        cursor: 'default',
+                        fontSize: 14,
+                        color: hits > 0 ? 'var(--text-primary)' : 'var(--text-muted)',
+                      }}>
+                        {hits > 0 ? hits : '-'}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', marginTop: 4 }}>
+              Times each cup position was sunk (live-tracked matches only)
+            </p>
+          </Card>
+        );
+      })()}
+
       {/* Badges */}
       <Card>
         <h3 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 16, marginBottom: 12 }}>

@@ -210,40 +210,74 @@ export default function TVCeremony({ step = 0 }) {
     );
   }
 
-  // Step 3: Team draw reveal
+  // Step 3: Team draw reveal (progressive)
   if (step === 3) {
     const teamEntries = teams ? Object.entries(teams) : [];
+    const revealIndex = ceremony?.current_pair_index || 0;
     return (
       <div style={styles.container}>
         <div style={styles.drawTitle}>Team Draw</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'center', maxWidth: 1200 }}>
-          {teamEntries.map(([tid, team]) => (
-            <div key={tid} style={styles.teamCard}>
+          {teamEntries.slice(0, revealIndex + 1).map(([tid], i) => (
+            <div key={tid} style={{
+              ...styles.teamCard,
+              animation: i === revealIndex ? 'fadeSlideIn 0.8s ease-out' : 'none',
+              border: i === revealIndex ? '2px solid #d4af37' : '1px solid #333',
+              boxShadow: i === revealIndex ? '0 0 30px rgba(212,175,55,0.3)' : 'none',
+            }}>
               {getTeamLabel(tid)}
             </div>
           ))}
+        </div>
+        <div style={{ ...styles.subtitle, marginTop: 32 }}>
+          {revealIndex < teamEntries.length - 1 ? `Team ${revealIndex + 1} of ${teamEntries.length}` : 'All teams revealed!'}
         </div>
       </div>
     );
   }
 
-  // Step 4: Group draw reveal
+  // Step 4: Group draw reveal (progressive)
   if (step === 4) {
-    const groupEntries = groups ? Object.entries(groups) : [];
+    const revealIndex = ceremony?.current_group_reveal_index || 0;
+    const allGroupTeams = [];
+    for (const [gid, group] of Object.entries(groups || {})) {
+      for (const tid of (group.team_ids || [])) {
+        allGroupTeams.push({ gid, tid, groupName: group.name || gid });
+      }
+    }
+    const revealed = allGroupTeams.slice(0, revealIndex + 1);
+    const groupARevealed = revealed.filter(t => t.gid === 'groupA');
+    const groupBRevealed = revealed.filter(t => t.gid === 'groupB');
+
     return (
       <div style={styles.container}>
         <div style={styles.drawTitle}>Group Draw</div>
         <div style={styles.groupsDisplay}>
-          {groupEntries.map(([gid, group]) => (
-            <div key={gid} style={styles.groupCol}>
-              <div style={styles.groupLabel}>{group.name || gid}</div>
-              {(group.teams || []).map((tid) => (
-                <div key={tid} style={styles.groupTeam}>
-                  {getTeamLabel(tid)}
-                </div>
-              ))}
-            </div>
-          ))}
+          <div style={styles.groupCol}>
+            <div style={styles.groupLabel}>Group A</div>
+            {groupARevealed.map((t, i) => (
+              <div key={t.tid} style={{
+                ...styles.groupTeam,
+                animation: i === groupARevealed.length - 1 && revealed.length === revealIndex + 1 ? 'fadeSlideIn 0.8s ease-out' : 'none',
+              }}>
+                {getTeamLabel(t.tid)}
+              </div>
+            ))}
+          </div>
+          <div style={styles.groupCol}>
+            <div style={styles.groupLabel}>Group B</div>
+            {groupBRevealed.map((t, i) => (
+              <div key={t.tid} style={{
+                ...styles.groupTeam,
+                animation: i === groupBRevealed.length - 1 && revealed.length === revealIndex + 1 ? 'fadeSlideIn 0.8s ease-out' : 'none',
+              }}>
+                {getTeamLabel(t.tid)}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ ...styles.subtitle, marginTop: 32 }}>
+          {revealIndex < allGroupTeams.length - 1 ? `Team ${revealIndex + 1} of ${allGroupTeams.length}` : 'All groups revealed!'}
         </div>
       </div>
     );

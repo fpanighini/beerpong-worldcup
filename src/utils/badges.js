@@ -1,5 +1,12 @@
-import { get, update } from 'firebase/database';
+import { get, update, remove } from 'firebase/database';
 import { beerpongRef } from '../config/firebase';
+
+/**
+ * Remove a badge from a player.
+ */
+export async function removeBadge(playerId, badgeType) {
+  await remove(beerpongRef(`badges/${playerId}/${badgeType}`));
+}
 
 /**
  * Check and award badges after a match finishes.

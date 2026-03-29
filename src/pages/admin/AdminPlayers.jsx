@@ -3,6 +3,7 @@ import { push, update, remove } from 'firebase/database';
 import { beerpongRef } from '../../config/firebase';
 import { useFirebaseValue } from '../../hooks/useFirebase';
 import { sha256 } from '../../utils/hash';
+import { removeBadge } from '../../utils/badges';
 import Modal from '../../components/ui/Modal';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 
@@ -22,6 +23,7 @@ const EMPTY_FORM = {
 
 export default function AdminPlayers() {
   const { value: players, loading } = useFirebaseValue('players');
+  const { value: allBadges } = useFirebaseValue('badges');
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
@@ -153,6 +155,16 @@ export default function AdminPlayers() {
                   @{player.username} &middot; {player.dominant_hand} hand
                   {player.is_admin && <span className="admin-badge">ADMIN</span>}
                 </span>
+                {allBadges?.[id] && (
+                  <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
+                    {Object.entries(allBadges[id]).filter(([k, v]) => v && v.count > 0).map(([badgeType, badge]) => (
+                      <span key={badgeType} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, background: 'var(--gold-muted)', padding: '2px 6px', borderRadius: 3, color: 'var(--gold)' }}>
+                        {badgeType.replace(/_/g, ' ')} x{badge.count}
+                        <button onClick={() => removeBadge(id, badgeType)} style={{ background: 'none', border: 'none', color: 'var(--loss-red)', cursor: 'pointer', fontSize: 14, padding: 0, lineHeight: 1 }}>&times;</button>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
               <div className="admin-table-actions">
                 <button className="btn btn-small btn-secondary" onClick={() => openEdit(id, player)}>

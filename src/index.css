@@ -2219,6 +2219,35 @@ img {
    Comprehensive fixes for mobile, tablet, TV
    ========================================== */
 
+/* ---- Ceremony Animations ---- */
+@keyframes fadeSlideIn {
+  0% { opacity: 0; transform: translateY(30px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+/* ---- Finals Golden UI ---- */
+.match-final .match-card,
+.match-final.card {
+  border-color: var(--gold);
+  border-width: 2px;
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(212, 168, 67, 0.08) 100%);
+}
+
+.match-semifinal .match-card {
+  border-color: var(--gold-dark);
+}
+
+.bracket-match-final {
+  border-color: var(--gold) !important;
+  border-width: 2px !important;
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(212, 168, 67, 0.08) 100%) !important;
+}
+
 /* ---- Extra-small phones (< 480px) ---- */
 @media (max-width: 479px) {
   .page-title {

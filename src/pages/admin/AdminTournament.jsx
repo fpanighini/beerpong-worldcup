@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { set, update, remove } from 'firebase/database';
 import { beerpongRef } from '../../config/firebase';
 import { useFirebaseValue } from '../../hooks/useFirebase';
+import { get } from 'firebase/database';
 import {
   drawTeams, drawGroups, generateGroupFixtures, generateKnockoutFixtures,
-  writeTeamDraw, writeGroupDraw, writeFixtures,
+  writeTeamDraw, writeGroupDraw, writeFixtures, populateKnockoutTeams, populateKnockoutFromSemis,
 } from '../../utils/tournament';
+import { lockPreTournament, resolvePreTournamentBets } from '../../utils/bettingEngine';
+import { calculateAwards } from '../../utils/awards';
 import Modal from '../../components/ui/Modal';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 
@@ -56,10 +59,59 @@ export default function AdminTournament() {
   };
 
   const advancePhase = async () => {
-    const nextIndex = phaseIndex + 1;
-    if (nextIndex < PHASES.length) {
-      await updateConfig('phase', PHASES[nextIndex]);
+    const nextPhase = PHASES[phaseIndex + 1];
+    if (!nextPhase) return;
+
+    await updateConfig('phase', nextPhase);
+
+    // Phase-specific triggers
+    try {
+      if (nextPhase === 'group_stage') {
+        await lockPreTournament();
+      }
+      if (nextPhase === 'finished') {
+        // Resolve pre-tournament bets
+        const standingsSnap = await get(beerpongRef('standings'));
+        const standingsData = standingsSnap.val();
+        const matchesSnap = await get(beerpongRef('matches'));
+        const matchesData = matchesSnap.val() || {};
+        const balsSnap = await get(beerpongRef('betting/balances'));
+        const bettingBalances = balsSnap.val();
+
+        // Find winners for each pre-tournament bet type
+        const finalMatch = Object.values(matchesData).find(m => m.stage === 'final' && m.status === 'finished');
+        if (finalMatch?.winner_id) {
+          await resolvePreTournamentBets('champion', finalMatch.winner_id).catch(console.warn);
+        }
+        // Top scorer
+        const playerCups = {};
+        for (const m of Object.values(matchesData)) {
+          if (m.status !== 'finished') continue;
+          for (const [pid, stats] of Object.entries(m.player_stats || {})) {
+            playerCups[pid] = (playerCups[pid] || 0) + (stats.cups_scored || 0);
+          }
+        }
+        const topScorer = Object.entries(playerCups).sort((a, b) => b[1] - a[1])[0];
+        if (topScorer) {
+          await resolvePreTournamentBets('top_scorer', topScorer[0]).catch(console.warn);
+        }
+        // Group winners
+        for (const groupId of ['groupA', 'groupB']) {
+          const gs = standingsData?.[groupId];
+          if (gs) {
+            const sorted = Object.values(gs).sort((a, b) => (b.points || 0) - (a.points || 0));
+            if (sorted[0]) {
+              await resolvePreTournamentBets('group_winner', sorted[0].teamId).catch(console.warn);
+            }
+          }
+        }
+        // Calculate awards
+        await calculateAwards(matchesData, players, teams, bettingBalances).catch(console.warn);
+      }
+    } catch (e) {
+      console.warn('Phase advance trigger error:', e);
     }
+
     setConfirmAction(null);
   };
 
@@ -370,6 +422,24 @@ export default function AdminTournament() {
               <h5 style={{ marginTop: 20, fontFamily: 'var(--font-heading)', textTransform: 'uppercase', color: 'var(--text-secondary)', fontSize: 13 }}>
                 Knockout Fixtures
               </h5>
+              <div className="btn-row">
+                <button className="btn btn-small btn-primary" onClick={async () => {
+                  setBusy(true);
+                  try {
+                    const [standingsSnap, matchesSnap] = await Promise.all([
+                      get(beerpongRef('standings')),
+                      get(beerpongRef('matches')),
+                    ]);
+                    const s = standingsSnap.val();
+                    const m = matchesSnap.val();
+                    if (s) await populateKnockoutTeams(s, m);
+                    await populateKnockoutFromSemis(m);
+                  } catch (e) { setError(String(e?.message || e)); }
+                  finally { setBusy(false); }
+                }} disabled={busy}>
+                  Populate Knockout Teams
+                </button>
+              </div>
               <div className="fixture-list">
                 {knockoutMatches.map(([id, match]) => (
                   <div key={id} className="fixture-item">
@@ -454,6 +524,14 @@ export default function AdminTournament() {
               const idx = config?.ceremony_player_index || 0;
               set(beerpongRef('ceremony/current_player_index'), idx + 1);
             }}>Next Player</button>
+            <button className="btn btn-small btn-secondary" onClick={() => {
+              const idx = config?.ceremony_pair_index || 0;
+              set(beerpongRef('ceremony/current_pair_index'), idx + 1);
+            }}>Next Pair</button>
+            <button className="btn btn-small btn-secondary" onClick={() => {
+              const idx = config?.ceremony_group_index || 0;
+              set(beerpongRef('ceremony/current_group_reveal_index'), idx + 1);
+            }}>Next Group Team</button>
           </div>
         </div>
       </div>

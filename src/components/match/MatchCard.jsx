@@ -16,10 +16,11 @@ export default function MatchCard({ matchId, match, teams, players }) {
   };
 
   const statusClass = `match-status-${match.status}`;
+  const stageClass = match.stage === 'final' ? 'match-final' : match.stage === 'semifinal' ? 'match-semifinal' : '';
 
   return (
     <Link to={`/matches/${matchId}`} className="match-card-link">
-      <div className={`match-card ${statusClass}`}>
+      <div className={`match-card ${statusClass} ${stageClass}`}>
         <div className="match-card-teams">
           <span className="match-card-team">{getTeamLabel(team1)}</span>
           <span className="match-card-score">

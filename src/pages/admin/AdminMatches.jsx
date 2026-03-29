@@ -6,7 +6,7 @@ import { startMatch, sinkCup, undoLastCup, endMatch, pauseTimer, resumeTimer, re
 import { countRemaining } from '../../utils/cupLayout';
 import { lockMatchBetting, resolveMatchBets, writeOdds, writeEloRatings } from '../../utils/bettingEngine';
 import { generateMatchOdds, getTeamElo, updateEloAfterMatch } from '../../utils/oddsEngine';
-import { recalculateAndWriteStandings } from '../../utils/tournament';
+import { recalculateAndWriteStandings, populateKnockoutTeams, populateKnockoutFromSemis, areAllGroupMatchesFinished } from '../../utils/tournament';
 import { checkAndAwardBadges, updateStreaks } from '../../utils/badges';
 import CupLayout from '../../components/match/CupLayout';
 import MatchTimer from '../../components/match/MatchTimer';
@@ -163,6 +163,22 @@ export default function AdminMatches() {
         const allMatchesArr = Object.values(allMatchesObj);
         await recalculateAndWriteStandings(finishedMatch.group_id, allMatchesArr, groupTeamIds)
           .catch(e => console.warn('Standings error:', e));
+
+        // Auto-populate knockout teams when all group matches are done
+        if (areAllGroupMatchesFinished(allMatchesObj)) {
+          const standingsSnap = await get(beerpongRef('standings'));
+          const freshStandings = standingsSnap.val();
+          if (freshStandings) {
+            await populateKnockoutTeams(freshStandings, allMatchesObj)
+              .catch(e => console.warn('Knockout population error:', e));
+          }
+        }
+      }
+
+      // Auto-populate final/3rd after semifinals
+      if (finishedMatch.stage === 'semifinal') {
+        await populateKnockoutFromSemis(allMatchesObj)
+          .catch(e => console.warn('Semi→Final population error:', e));
       }
 
       // Badges and streaks

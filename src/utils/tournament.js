@@ -333,32 +333,85 @@ export async function recalculateAndWriteStandings(groupId, allMatches, teamIds)
 }
 
 /**
- * Populate knockout fixtures with teams from standings.
+ * Populate semifinal fixtures with teams from standings.
+ * Standings can be Firebase objects or arrays — handles both.
  */
-export async function populateKnockoutTeams(standings, knockoutMatches) {
-  const groupAStandings = standings.groupA || [];
-  const groupBStandings = standings.groupB || [];
+export async function populateKnockoutTeams(standingsData, allMatches) {
+  // Convert standings from Firebase object format to sorted arrays
+  const toSortedArray = (groupStandings) => {
+    if (!groupStandings) return [];
+    const arr = Array.isArray(groupStandings) ? groupStandings : Object.values(groupStandings);
+    return arr.sort((a, b) => {
+      if (b.points !== a.points) return b.points - a.points;
+      if (b.cup_diff !== a.cup_diff) return b.cup_diff - a.cup_diff;
+      return b.cups_for - a.cups_for;
+    });
+  };
 
-  if (groupAStandings.length < 2 || groupBStandings.length < 2) return;
+  const groupA = toSortedArray(standingsData?.groupA);
+  const groupB = toSortedArray(standingsData?.groupB);
+
+  if (groupA.length < 2 || groupB.length < 2) return;
 
   const updates = {};
+  const matchEntries = Object.entries(allMatches || {});
 
-  for (const [matchId, match] of Object.entries(knockoutMatches)) {
+  for (const [matchId, match] of matchEntries) {
     if (match.stage !== 'semifinal') continue;
 
-    let team1Id = null;
-    let team2Id = null;
-
-    if (match.team1_source === 'groupA_1') team1Id = groupAStandings[0]?.teamId;
-    if (match.team1_source === 'groupB_1') team1Id = groupBStandings[0]?.teamId;
-    if (match.team2_source === 'groupB_2') team2Id = groupBStandings[1]?.teamId;
-    if (match.team2_source === 'groupA_2') team2Id = groupAStandings[1]?.teamId;
-
-    if (team1Id) updates[`matches/${matchId}/team1_id`] = team1Id;
-    if (team2Id) updates[`matches/${matchId}/team2_id`] = team2Id;
+    if (match.team1_source === 'groupA_1') updates[`matches/${matchId}/team1_id`] = groupA[0].teamId;
+    if (match.team1_source === 'groupB_1') updates[`matches/${matchId}/team1_id`] = groupB[0].teamId;
+    if (match.team2_source === 'groupB_2') updates[`matches/${matchId}/team2_id`] = groupB[1].teamId;
+    if (match.team2_source === 'groupA_2') updates[`matches/${matchId}/team2_id`] = groupA[1].teamId;
   }
 
   if (Object.keys(updates).length > 0) {
     await update(beerpongRef(''), updates);
   }
+}
+
+/**
+ * After semifinals finish, populate final and 3rd place matches.
+ */
+export async function populateKnockoutFromSemis(allMatches) {
+  const matchEntries = Object.entries(allMatches || {});
+  const semis = matchEntries.filter(([, m]) => m.stage === 'semifinal' && m.status === 'finished');
+
+  if (semis.length < 2) return; // Both semis must be finished
+
+  // Sort by order to get semi1 and semi2
+  semis.sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+  const [, semi1] = semis[0];
+  const [, semi2] = semis[1];
+
+  if (!semi1.winner_id || !semi2.winner_id) return;
+
+  // Determine losers
+  const semi1Loser = semi1.winner_id === semi1.team1_id ? semi1.team2_id : semi1.team1_id;
+  const semi2Loser = semi2.winner_id === semi2.team1_id ? semi2.team2_id : semi2.team1_id;
+
+  const updates = {};
+
+  for (const [matchId, match] of matchEntries) {
+    if (match.stage === 'final') {
+      updates[`matches/${matchId}/team1_id`] = semi1.winner_id;
+      updates[`matches/${matchId}/team2_id`] = semi2.winner_id;
+    }
+    if (match.stage === 'third_place') {
+      updates[`matches/${matchId}/team1_id`] = semi1Loser;
+      updates[`matches/${matchId}/team2_id`] = semi2Loser;
+    }
+  }
+
+  if (Object.keys(updates).length > 0) {
+    await update(beerpongRef(''), updates);
+  }
+}
+
+/**
+ * Check if all group matches are finished.
+ */
+export function areAllGroupMatchesFinished(allMatches) {
+  const groupMatches = Object.values(allMatches || {}).filter((m) => m.stage === 'group');
+  return groupMatches.length > 0 && groupMatches.every((m) => m.status === 'finished');
 }
