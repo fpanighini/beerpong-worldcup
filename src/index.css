@@ -845,7 +845,7 @@ img {
    ========================================== */
 
 .tv-layout {
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   overflow: hidden;
   background: var(--bg-primary);
@@ -2211,4 +2211,246 @@ img {
   .gallery-grid {
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   }
+}
+
+/* ==========================================
+   RESPONSIVE OVERRIDES
+   Comprehensive fixes for mobile, tablet, TV
+   ========================================== */
+
+/* ---- Extra-small phones (< 480px) ---- */
+@media (max-width: 479px) {
+  .page-title {
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  .hero {
+    padding: 24px 0 16px;
+  }
+  .hero-title {
+    font-size: 24px;
+    letter-spacing: 2px;
+  }
+  .hero-subtitle {
+    font-size: 14px;
+    letter-spacing: 3px;
+  }
+
+  .score-value {
+    font-size: 28px;
+  }
+  .score-team-name {
+    font-size: 11px;
+  }
+
+  .admin-section-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .admin-section-row label {
+    min-width: 0;
+    margin-bottom: 4px;
+  }
+  .admin-section-row input,
+  .admin-section-row select {
+    width: 100%;
+  }
+
+  .draw-team-pair {
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+  }
+  .draw-team-pair .team-name-input {
+    width: 100%;
+  }
+
+  .modal-content {
+    max-width: calc(100vw - 32px);
+  }
+
+  .betting-balance {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .balance-value {
+    font-size: 28px;
+  }
+
+  .betting-selections {
+    flex-direction: column;
+  }
+  .betting-selection {
+    min-width: auto;
+  }
+
+  .player-selector {
+    flex-direction: column;
+    gap: 6px;
+    align-items: stretch;
+  }
+
+  .group-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Mobile (< 768px) ---- */
+@media (max-width: 767px) {
+  .score-value {
+    font-size: 32px;
+  }
+  .score-separator {
+    font-size: 18px;
+  }
+  .score-team-name {
+    font-size: 12px;
+  }
+
+  .cup {
+    width: 52px;
+    height: 52px;
+    font-size: 16px;
+  }
+
+  .match-timer {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .timer-display {
+    font-size: 28px;
+  }
+
+  .fixture-teams {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .match-selector-teams {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 200px;
+  }
+
+  .modal-close {
+    padding: 12px;
+    font-size: 28px;
+  }
+
+  .scoring-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 16px;
+    z-index: 50;
+  }
+
+  .scoring-interface {
+    padding-bottom: 60px;
+  }
+
+  .retro-form .form-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .retro-form label {
+    min-width: 0;
+  }
+  .retro-form input {
+    width: 100%;
+  }
+
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bracket-column.bracket-semis {
+    border-right: none;
+    padding-right: 0;
+    border-bottom: 2px solid var(--gold-dark);
+    padding-bottom: 16px;
+  }
+  .bracket-column.bracket-finals {
+    padding-left: 0;
+    padding-top: 16px;
+  }
+}
+
+/* ---- Large tablets (1024px+) ---- */
+@media (min-width: 1024px) {
+  .admin-form-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---- TV / Large screens (1280px+) ---- */
+@media (min-width: 1280px) {
+  .gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  }
+
+  .match-card-team {
+    font-size: 16px;
+  }
+  .match-card-score {
+    font-size: 20px;
+  }
+}
+
+/* ---- Full HD+ TV (1920px+) ---- */
+@media (min-width: 1920px) {
+  .match-card-team {
+    font-size: 18px;
+  }
+  .match-card-score {
+    font-size: 24px;
+  }
+  .match-badge {
+    font-size: 12px;
+  }
+
+  .standings-row {
+    font-size: 16px;
+    padding: 12px 14px;
+  }
+  .standings-header {
+    font-size: 13px;
+  }
+  .st-num {
+    width: 48px;
+    font-size: 15px;
+  }
+}
+
+/* ---- TV Layout fixes ---- */
+.tv-title {
+  font-size: clamp(48px, 10vw, 144px);
+  letter-spacing: clamp(4px, 1.5vw, 16px);
+}
+.tv-subtitle {
+  font-size: clamp(24px, 4vw, 72px);
+  letter-spacing: clamp(3px, 1vw, 10px);
+}
+.tv-year {
+  font-size: clamp(16px, 3vw, 48px);
+  letter-spacing: clamp(4px, 1.5vw, 16px);
+}
+
+/* ---- Text overflow safety ---- */
+.match-card-team,
+.match-selector-teams,
+.fixture-teams,
+.admin-table-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fixture-teams {
+  min-width: 0;
 }
