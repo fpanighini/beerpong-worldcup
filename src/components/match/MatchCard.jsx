@@ -1,0 +1,42 @@
+import { Link } from 'react-router-dom';
+
+/**
+ * Match summary card for use in lists.
+ */
+export default function MatchCard({ matchId, match, teams, players }) {
+  const team1 = teams?.[match.team1_id];
+  const team2 = teams?.[match.team2_id];
+
+  const getTeamLabel = (team) => {
+    if (!team) return match.label || '?';
+    if (team.name) return team.name;
+    const p1 = players?.[team.player1_id]?.nickname || '?';
+    const p2 = players?.[team.player2_id]?.nickname || '?';
+    return `${p1} & ${p2}`;
+  };
+
+  const statusClass = `match-status-${match.status}`;
+
+  return (
+    <Link to={`/matches/${matchId}`} className="match-card-link">
+      <div className={`match-card ${statusClass}`}>
+        <div className="match-card-teams">
+          <span className="match-card-team">{getTeamLabel(team1)}</span>
+          <span className="match-card-score">
+            {match.status === 'upcoming' ? 'vs' : `${match.score?.team1 || 0} - ${match.score?.team2 || 0}`}
+          </span>
+          <span className="match-card-team">{getTeamLabel(team2)}</span>
+        </div>
+        <div className="match-card-meta">
+          <span className={`match-badge ${statusClass}`}>
+            {match.status === 'live' && '● '}
+            {match.status.toUpperCase()}
+          </span>
+          <span className="match-card-stage">
+            {match.stage === 'group' ? `Group ${match.group_id === 'groupA' ? 'A' : 'B'}` : match.stage.replace('_', ' ')}
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+}

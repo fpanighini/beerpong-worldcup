@@ -1238,3 +1238,742 @@ img {
   margin-top: 12px;
   flex-wrap: wrap;
 }
+
+/* ==========================================
+   Cup Layout
+   ========================================== */
+
+.cup-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+}
+
+.cup-layout-flipped {
+  flex-direction: column-reverse;
+}
+
+.cup-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.cup {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-dark);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.cup:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: var(--gold-muted);
+}
+.cup:disabled {
+  cursor: default;
+}
+.cup-sunk {
+  background: var(--bg-primary);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  opacity: 0.4;
+}
+.cup-active {
+  border-color: var(--gold-light);
+  background: var(--gold-muted);
+  box-shadow: 0 0 12px rgba(212, 168, 67, 0.4);
+}
+
+@media (min-width: 768px) {
+  .cup {
+    width: 56px;
+    height: 56px;
+    font-size: 18px;
+  }
+}
+
+/* ==========================================
+   Match Timer
+   ========================================== */
+
+.match-timer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.timer-display {
+  font-family: var(--font-heading);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text-primary);
+}
+
+.timer-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.timer-warning .timer-display {
+  color: var(--gold);
+}
+
+.timer-critical .timer-display {
+  color: var(--live-red);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ==========================================
+   Score Display
+   ========================================== */
+
+.score-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px;
+  position: relative;
+}
+
+.score-team {
+  flex: 1;
+  text-align: center;
+}
+
+.score-team-name {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+}
+
+.score-leading .score-team-name {
+  color: var(--gold);
+}
+
+.score-values {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-value {
+  font-family: var(--font-heading);
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.score-separator {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  color: var(--text-muted);
+}
+
+.live-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--live-red);
+  background: rgba(229, 62, 62, 0.15);
+  padding: 3px 8px;
+  border-radius: 3px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* ==========================================
+   Formation Picker
+   ========================================== */
+
+.formation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formation-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-tertiary);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: all var(--transition);
+  color: var(--text-primary);
+}
+.formation-option:hover {
+  border-color: var(--gold);
+  background: var(--gold-muted);
+}
+
+.formation-name {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.formation-cups {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ==========================================
+   Match Cards
+   ========================================== */
+
+.match-card-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.match-card {
+  background: var(--bg-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  transition: border-color var(--transition);
+}
+.match-card:hover {
+  border-color: var(--gold-dark);
+}
+
+.match-status-live {
+  border-color: var(--live-red);
+  border-width: 2px;
+}
+
+.match-card-teams {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.match-card-team {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  flex: 1;
+}
+.match-card-team:last-child {
+  text-align: right;
+}
+
+.match-card-score {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  min-width: 50px;
+  text-align: center;
+}
+
+.match-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.match-badge {
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.match-badge.match-status-upcoming {
+  color: var(--text-muted);
+  background: var(--bg-tertiary);
+}
+.match-badge.match-status-live {
+  color: var(--live-red);
+  background: rgba(229, 62, 62, 0.15);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+.match-badge.match-status-finished {
+  color: var(--win-green);
+  background: rgba(56, 161, 105, 0.15);
+}
+
+.match-card-stage {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
+/* ==========================================
+   Scoring Interface (Admin)
+   ========================================== */
+
+.scoring-interface {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scoring-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 768px) {
+  .scoring-table {
+    flex-direction: row;
+    justify-content: center;
+    gap: 40px;
+  }
+}
+
+.scoring-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.scoring-side-label {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+}
+
+.player-selector {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  padding: 8px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius);
+}
+
+.player-selector button {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.player-selector button:hover {
+  background: var(--gold-muted);
+  border-color: var(--gold);
+}
+
+.scoring-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  padding: 12px 0;
+  position: sticky;
+  bottom: 0;
+  background: var(--bg-primary);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.match-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.match-selector-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.match-selector-item:hover {
+  border-color: var(--gold-dark);
+}
+.match-selector-item.selected {
+  border-color: var(--gold);
+  background: var(--gold-muted);
+}
+
+.match-selector-teams {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.retro-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 400px;
+}
+
+.retro-form .form-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.retro-form label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  min-width: 80px;
+}
+
+.retro-form input {
+  background: var(--bg-tertiary);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  color: var(--text-primary);
+  font-size: 14px;
+  width: 60px;
+}
+
+.tab-buttons {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius);
+  background: var(--bg-tertiary);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.tab-btn:hover {
+  color: var(--text-primary);
+}
+.tab-btn.active {
+  background: var(--gold-muted);
+  color: var(--gold);
+  border-color: var(--gold-dark);
+}
+
+/* ==========================================
+   Matches Page
+   ========================================== */
+
+.matches-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.matches-stage-header {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--gold);
+  margin-top: 16px;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--gold-dark);
+}
+.matches-stage-header:first-child {
+  margin-top: 0;
+}
+
+.stage-filters {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================
+   Standings Tables
+   ========================================== */
+
+.group-table {
+  margin-bottom: 24px;
+}
+
+.group-table-title {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.standings-table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.standings-header,
+.standings-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  gap: 4px;
+}
+
+.standings-header {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius) var(--radius) 0 0;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+
+.standings-row {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.standings-qualifying {
+  border-left: 3px solid var(--gold);
+}
+
+.st-pos {
+  width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.st-team {
+  flex: 1;
+  min-width: 80px;
+}
+.st-team a {
+  color: var(--text-accent);
+}
+
+.st-num {
+  width: 28px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.st-pts {
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.bracket-groups {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .bracket-groups {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ==========================================
+   Knockout Bracket
+   ========================================== */
+
+.knockout-bracket {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (min-width: 768px) {
+  .knockout-bracket {
+    flex-direction: row;
+    gap: 32px;
+    align-items: flex-start;
+  }
+}
+
+.bracket-round {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bracket-round-title {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.bracket-match-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.bracket-match {
+  background: var(--bg-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  position: relative;
+  transition: border-color var(--transition);
+}
+.bracket-match:hover {
+  border-color: var(--gold-dark);
+}
+.bracket-live {
+  border-color: var(--live-red);
+}
+
+.bracket-label {
+  font-family: var(--font-heading);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.bracket-team {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.bracket-score {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gold);
+  min-width: 20px;
+  text-align: right;
+}
+
+.bracket-live-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-family: var(--font-heading);
+  font-size: 9px;
+  color: var(--live-red);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* ==========================================
+   Badges
+   ========================================== */
+
+.badge-display {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  font-size: 12px;
+}
+
+.badge-earned {
+  background: var(--gold-muted);
+  border: 1px solid var(--gold-dark);
+  color: var(--gold);
+}
+
+.badge-icon {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.badge-name {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+
+/* ==========================================
+   Match Detail
+   ========================================== */
+
+.match-detail-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
