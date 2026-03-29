@@ -1,7 +1,13 @@
 import { useState, useCallback } from 'react';
+import { get } from 'firebase/database';
 import { useFirebaseValue } from '../../hooks/useFirebase';
+import { beerpongRef } from '../../config/firebase';
 import { startMatch, sinkCup, undoLastCup, endMatch, pauseTimer, resumeTimer, retroactiveEntry, applyRerack } from '../../utils/matchEngine';
 import { countRemaining } from '../../utils/cupLayout';
+import { lockMatchBetting, resolveMatchBets, writeOdds, writeEloRatings } from '../../utils/bettingEngine';
+import { generateMatchOdds, getTeamElo, updateEloAfterMatch } from '../../utils/oddsEngine';
+import { recalculateAndWriteStandings } from '../../utils/tournament';
+import { checkAndAwardBadges, updateStreaks } from '../../utils/badges';
 import CupLayout from '../../components/match/CupLayout';
 import MatchTimer from '../../components/match/MatchTimer';
 import ScoreDisplay from '../../components/match/ScoreDisplay';
@@ -14,6 +20,8 @@ export default function AdminMatches() {
   const { value: teams } = useFirebaseValue('teams');
   const { value: players } = useFirebaseValue('players');
   const { value: config } = useFirebaseValue('config');
+  const { value: elo } = useFirebaseValue('elo');
+  const { value: groups } = useFirebaseValue('groups');
 
   const [selectedMatchId, setSelectedMatchId] = useState(null);
   const [activeTab, setActiveTab] = useState('live');
@@ -51,6 +59,21 @@ export default function AdminMatches() {
     try {
       const match = matches[matchId];
       const timerMin = match.stage === 'group' ? (config?.timer_default_minutes || 20) : null;
+
+      // Generate and write match odds, then lock betting
+      try {
+        const t1 = teams?.[match.team1_id];
+        const t2 = teams?.[match.team2_id];
+        if (t1 && t2 && elo) {
+          const t1Elo = getTeamElo(elo[t1.player1_id] || 1000, elo[t1.player2_id] || 1000);
+          const t2Elo = getTeamElo(elo[t2.player1_id] || 1000, elo[t2.player2_id] || 1000);
+          const mOdds = generateMatchOdds(t1Elo, t2Elo, match.stage === 'group',
+            [t1.player1_id, t1.player2_id], [t2.player1_id, t2.player2_id], elo);
+          await writeOdds(`match/${matchId}`, mOdds);
+        }
+        await lockMatchBetting(matchId);
+      } catch {}
+
       await startMatch(matchId, timerMin);
       setSelectedMatchId(matchId);
     } catch (err) {
@@ -91,6 +114,26 @@ export default function AdminMatches() {
     if (!selectedMatchId) return;
     try {
       await endMatch(selectedMatchId);
+
+      // Post-match processing: resolve bets, update Elo, standings, badges
+      try {
+        const finishedMatch = (await get(beerpongRef(`matches/${selectedMatchId}`))).val();
+        if (finishedMatch && teams) {
+          await resolveMatchBets(selectedMatchId, finishedMatch, teams, players);
+          if (elo) {
+            const newElo = updateEloAfterMatch(elo, finishedMatch, teams);
+            await writeEloRatings(newElo);
+          }
+          if (finishedMatch.group_id && groups) {
+            const groupTeamIds = groups[finishedMatch.group_id]?.team_ids || [];
+            const allMatches = Object.values(matches || {});
+            await recalculateAndWriteStandings(finishedMatch.group_id, allMatches, groupTeamIds);
+          }
+          await checkAndAwardBadges(selectedMatchId, finishedMatch, teams, config);
+          await updateStreaks(finishedMatch);
+        }
+      } catch {}
+
       setConfirmEnd(false);
       setSelectedMatchId(null);
     } catch (err) {
@@ -102,9 +145,26 @@ export default function AdminMatches() {
     if (!selectedMatchId) return;
     try {
       await endMatch(selectedMatchId);
+      // Post-match processing (best-effort)
+      try {
+        const finishedMatch = (await get(beerpongRef(`matches/${selectedMatchId}`))).val();
+        if (finishedMatch && teams) {
+          await resolveMatchBets(selectedMatchId, finishedMatch, teams, players);
+          if (elo) {
+            const newElo = updateEloAfterMatch(elo, finishedMatch, teams);
+            await writeEloRatings(newElo);
+          }
+          if (finishedMatch.group_id && groups) {
+            const groupTeamIds = groups[finishedMatch.group_id]?.team_ids || [];
+            await recalculateAndWriteStandings(finishedMatch.group_id, Object.values(matches || {}), groupTeamIds);
+          }
+          await checkAndAwardBadges(selectedMatchId, finishedMatch, teams, config);
+          await updateStreaks(finishedMatch);
+        }
+      } catch {}
       setSelectedMatchId(null);
     } catch {}
-  }, [selectedMatchId]);
+  }, [selectedMatchId, teams, players, elo, groups, matches, config]);
 
   const handleRerack = async (formationKey) => {
     if (!showRerack || !selectedMatchId) return;
