@@ -75,6 +75,7 @@ export default function AdminMatches() {
 
   const upcomingMatches = matchList.filter(([, m]) => m.status === 'upcoming' && m.team1_id && m.team2_id);
   const liveMatches = matchList.filter(([, m]) => m.status === 'live');
+  const finishedMatches = matchList.filter(([, m]) => m.status === 'finished').sort((a, b) => (b[1].order || 0) - (a[1].order || 0));
 
   const handleStartMatch = async (matchId) => {
     setError('');
@@ -363,6 +364,27 @@ export default function AdminMatches() {
                 ))}
               </div>
             )}
+
+          {finishedMatches.length > 0 ? (
+            <div style={{ marginTop: 20 }}>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 8 }}>FINISHED MATCHES ({finishedMatches.length})</p>
+              <div className="match-selector">
+                {finishedMatches.slice(0, 10).map(([id, m]) => (
+                  <div key={id} className="match-selector-item" style={{ opacity: 0.6 }}>
+                    <span className="match-selector-teams">
+                      {getTeamLabel(m.team1_id) + ' ' + (m.score?.team1 || 0) + '-' + (m.score?.team2 || 0) + ' ' + getTeamLabel(m.team2_id)}
+                    </span>
+                    <span className="match-badge match-status-finished">DONE</span>
+                  </div>
+                ))}
+                {finishedMatches.length > 10 ? (
+                  <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
+                    ...and {finishedMatches.length - 10} more
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
           </div>
         )
       ) : null}

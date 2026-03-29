@@ -492,16 +492,16 @@ export default function AdminTournament() {
             value={config?.tv_current_view || 'welcome'}
             onChange={(e) => set(beerpongRef('ceremony/tv_current_view'), e.target.value)}
           >
-            <option value="welcome">Welcome</option>
-            <option value="match">Live Match</option>
-            <option value="standings">Standings</option>
-            <option value="bracket">Bracket</option>
-            <option value="scorers">Top Scorers</option>
-            <option value="betting">Betting Leaderboard</option>
-            <option value="upcoming">Upcoming Match</option>
-            <option value="tale_of_tape">Tale of the Tape</option>
-            <option value="ceremony">Ceremony</option>
-            <option value="awards">Awards</option>
+            <option value="welcome">— Welcome Screen</option>
+            <option value="ceremony">1. Ceremony (Draw Reveal)</option>
+            <option value="tale_of_tape">2. Tale of the Tape (Pre-Match)</option>
+            <option value="upcoming">3. Up Next (Next Match)</option>
+            <option value="match">4. Live Match</option>
+            <option value="standings">5. Group Standings</option>
+            <option value="bracket">6. Knockout Bracket</option>
+            <option value="scorers">7. Top Scorers</option>
+            <option value="betting">8. Betting Leaderboard</option>
+            <option value="awards">9. Awards Ceremony</option>
           </select>
         </div>
         <div className="admin-section-row">

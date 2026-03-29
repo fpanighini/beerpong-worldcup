@@ -3,16 +3,16 @@ import LoadingSpinner from '../ui/LoadingSpinner';
 
 const styles = {
   container: {
-    width: '100vw',
+    width: '100%',
     height: '100vh',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     background: '#0a0a0a',
     color: '#fff',
     fontFamily: 'Oswald, sans-serif',
-    overflow: 'hidden',
+    overflow: 'auto',
     padding: 40,
     boxSizing: 'border-box',
   },

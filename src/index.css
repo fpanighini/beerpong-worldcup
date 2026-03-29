@@ -426,7 +426,9 @@ img {
   border-radius: var(--radius-lg);
   width: 100%;
   max-width: 400px;
-  overflow: hidden;
+  max-height: 90vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal-header {

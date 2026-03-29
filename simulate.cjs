@@ -230,6 +230,26 @@ async function simulate() {
     return { score, winnerId, playerStats, cups };
   }
 
+  // Elo update helper
+  const currentElo = { ...elo }; // mutable copy
+  function updateEloAfterMatch(match, result) {
+    const t1 = teamData[match.team1_id];
+    const t2 = teamData[match.team2_id];
+    if (!t1 || !t2) return;
+    const t1Elo = ((currentElo[t1.player1_id] || 1000) + (currentElo[t1.player2_id] || 1000)) / 2;
+    const t2Elo = ((currentElo[t2.player1_id] || 1000) + (currentElo[t2.player2_id] || 1000)) / 2;
+    const expected1 = 1 / (1 + Math.pow(10, (t2Elo - t1Elo) / 400));
+    const cupDiff = (result.score.team1 || 0) - (result.score.team2 || 0);
+    const margin = 1 + Math.abs(cupDiff) * 0.1;
+    const actual1 = result.winnerId === match.team1_id ? 1 : result.winnerId === match.team2_id ? 0 : 0.5;
+    for (const pid of [t1.player1_id, t1.player2_id]) {
+      currentElo[pid] = Math.round((currentElo[pid] || 1000) + 32 * margin * (actual1 - expected1));
+    }
+    for (const pid of [t2.player1_id, t2.player2_id]) {
+      currentElo[pid] = Math.round((currentElo[pid] || 1000) + 32 * margin * ((1 - actual1) - (1 - expected1)));
+    }
+  }
+
   // Play each group match
   for (const [mid, match] of groupMatches) {
     const result = simulateMatch(match.team1_id, match.team2_id, true);
@@ -238,10 +258,12 @@ async function simulate() {
       player_stats: result.playerStats, cups: result.cups,
       finished_at: Date.now(), started_at: Date.now() - 600000,
     });
-    const t1Label = getTeamLabel(match.team1_id);
-    const t2Label = getTeamLabel(match.team2_id);
-    console.log(`   ${t1Label} ${result.score.team1}-${result.score.team2} ${t2Label}${result.winnerId ? '' : ' (draw)'}`);
+    updateEloAfterMatch(match, result);
+    console.log(`   ${getTeamLabel(match.team1_id)} ${result.score.team1}-${result.score.team2} ${getTeamLabel(match.team2_id)}${result.winnerId ? '' : ' (draw)'}`);
   }
+  // Write Elo after group stage
+  await fb('/elo', 'PUT', currentElo);
+  console.log('   Elo updated after group stage');
 
   // 8. Calculate standings
   console.log('\n8. Calculating standings...');
@@ -308,6 +330,7 @@ async function simulate() {
       player_stats: result.playerStats, cups: result.cups,
       finished_at: Date.now(), started_at: Date.now() - 600000,
     });
+    updateEloAfterMatch(match, result);
     semiResults.push({ matchId: mid, ...result, match });
     console.log(`   ${getTeamLabel(match.team1_id)} ${result.score.team1}-${result.score.team2} ${getTeamLabel(match.team2_id)}`);
   }
@@ -339,8 +362,12 @@ async function simulate() {
       player_stats: result.playerStats, cups: result.cups,
       finished_at: Date.now(), started_at: Date.now() - 600000,
     });
+    updateEloAfterMatch(freshMatch, result);
     console.log(`   ${label}: ${getTeamLabel(freshMatch.team1_id)} ${result.score.team1}-${result.score.team2} ${getTeamLabel(freshMatch.team2_id)}`);
   }
+  // Write final Elo
+  await fb('/elo', 'PUT', currentElo);
+  console.log('   Final Elo ratings updated');
 
   // 13. Calculate awards
   console.log('\n13. Calculating awards...');

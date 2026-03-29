@@ -1,88 +1,22 @@
 import { useFirebaseValue } from '../../hooks/useFirebase';
 import LoadingSpinner from '../ui/LoadingSpinner';
 
-const AWARD_LABELS = {
-  golden_cup: { name: 'Golden Cup', emoji: '\uD83C\uDFC6', desc: 'Tournament MVP' },
-  golden_arm: { name: 'Golden Arm', emoji: '\uD83E\uDD4A', desc: 'Most Cups Scored' },
-  golden_wall: { name: 'Golden Wall', emoji: '\uD83E\uDDF1', desc: 'Best Defensive Player' },
-  golden_bet: { name: 'Golden Bet', emoji: '\uD83D\uDCB0', desc: 'Best Bettor' },
-  best_team: { name: 'Best Team', emoji: '\u2B50', desc: 'Tournament Champions' },
-  fair_play: { name: 'Fair Play', emoji: '\uD83E\uDD1D', desc: 'Best Sportsmanship' },
-  wooden_spoon: { name: 'Wooden Spoon', emoji: '\uD83E\uDD44', desc: 'Last Place Finish' },
-  best_moment: { name: 'Best Moment', emoji: '\uD83C\uDFAC', desc: 'Most Memorable Play' },
-};
+const AWARD_CONFIG = [
+  { key: 'champions', name: 'Champions', type: 'team' },
+  { key: 'golden_boot', name: 'Top Scorer', type: 'player' },
+  { key: 'top_scoring_team', name: 'Top Scoring Team', type: 'team' },
+  { key: 'the_wall', name: 'The Wall', type: 'team' },
+  { key: 'clutch_player', name: 'Knockout Star', type: 'player' },
+  { key: 'mvp', name: 'MVP', type: 'player' },
+  { key: 'best_bettor', name: 'Best Bettor', type: 'player' },
+  { key: 'the_underdog', name: 'The Underdog', type: 'team' },
+];
 
-const styles = {
-  container: {
-    width: '100vw',
-    height: '100vh',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: '#0a0a0a',
-    color: '#fff',
-    fontFamily: 'Oswald, sans-serif',
-    overflow: 'hidden',
-    padding: 40,
-    boxSizing: 'border-box',
-  },
-  title: {
-    fontSize: 56,
-    fontWeight: 700,
-    textTransform: 'uppercase',
-    letterSpacing: 8,
-    color: '#d4af37',
-    marginBottom: 48,
-    textShadow: '0 0 40px rgba(212,175,55,0.4)',
-  },
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(4, 1fr)',
-    gap: 24,
-    width: '100%',
-    maxWidth: 1600,
-  },
-  awardCard: {
-    background: '#151515',
-    border: '2px solid #d4af37',
-    borderRadius: 12,
-    padding: '24px 16px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    textAlign: 'center',
-    minHeight: 180,
-  },
-  awardEmoji: {
-    fontSize: 48,
-    marginBottom: 8,
-  },
-  awardName: {
-    fontSize: 22,
-    fontWeight: 700,
-    textTransform: 'uppercase',
-    letterSpacing: 2,
-    color: '#d4af37',
-    marginBottom: 4,
-  },
-  awardDesc: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 12,
-  },
-  winnerName: {
-    fontSize: 28,
-    fontWeight: 700,
-    color: '#fff',
-    marginTop: 'auto',
-  },
-  noWinner: {
-    fontSize: 20,
-    color: '#444',
-    marginTop: 'auto',
-    fontStyle: 'italic',
-  },
+const STAT_LABELS = {
+  golden_boot: (a) => a.cups_scored ? a.cups_scored + ' cups scored' : '',
+  clutch_player: (a) => a.knockout_cups ? a.knockout_cups + ' knockout round cups' : '',
+  the_wall: (a) => a.cups_conceded != null ? a.cups_conceded + ' cups conceded' : '',
+  top_scoring_team: (a) => a.cups_scored ? a.cups_scored + ' cups scored' : '',
 };
 
 export default function TVAwards() {
@@ -93,45 +27,37 @@ export default function TVAwards() {
   if (l1 || l2 || l3) return <LoadingSpinner />;
 
   const getPlayerName = (id) => players?.[id]?.nickname || players?.[id]?.name || '?';
-
-  const getTeamLabel = (teamId) => {
-    const team = teams?.[teamId];
-    if (!team) return '?';
-    if (team.name) return team.name;
-    const p1 = players?.[team.player1_id]?.nickname || '?';
-    const p2 = players?.[team.player2_id]?.nickname || '?';
-    return `${p1} & ${p2}`;
+  const getTeamLabel = (tid) => {
+    const t = teams?.[tid];
+    if (!t) return '?';
+    if (t.name) return t.name;
+    return (players?.[t.player1_id]?.nickname || '?') + ' & ' + (players?.[t.player2_id]?.nickname || '?');
   };
 
-  const getWinnerDisplay = (awardKey, award) => {
-    if (!award) return null;
-    if (award.team_id) return getTeamLabel(award.team_id);
-    if (award.player_id) return getPlayerName(award.player_id);
-    if (award.name) return award.name;
-    return null;
-  };
-
-  const awardKeys = Object.keys(AWARD_LABELS);
+  const activeAwards = AWARD_CONFIG.filter(a => awards?.[a.key]);
 
   return (
-    <div style={styles.container}>
-      <div style={styles.title}>Awards Ceremony</div>
-      <div style={styles.grid}>
-        {awardKeys.map((key) => {
-          const label = AWARD_LABELS[key];
-          const award = awards?.[key];
-          const winnerDisplay = getWinnerDisplay(key, award);
+    <div style={{ width: '100%', height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#0a0a0a', color: '#fff', fontFamily: 'Oswald, sans-serif', padding: 40, boxSizing: 'border-box' }}>
+      <div style={{ fontSize: 'clamp(36px, 5vw, 64px)', fontWeight: 900, textTransform: 'uppercase', letterSpacing: 8, color: '#d4af37', marginBottom: 40, textShadow: '0 0 40px rgba(212,175,55,0.3)' }}>
+        Awards Ceremony
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20, width: '100%', maxWidth: 1200 }}>
+        {activeAwards.map(({ key, name, type }) => {
+          const award = awards[key];
+          const winner = type === 'team' ? getTeamLabel(award.team_id) : getPlayerName(award.player_id);
+          const stat = STAT_LABELS[key] ? STAT_LABELS[key](award) : '';
 
           return (
-            <div key={key} style={styles.awardCard}>
-              <div style={styles.awardEmoji}>{label.emoji}</div>
-              <div style={styles.awardName}>{label.name}</div>
-              <div style={styles.awardDesc}>{label.desc}</div>
-              {winnerDisplay ? (
-                <div style={styles.winnerName}>{winnerDisplay}</div>
-              ) : (
-                <div style={styles.noWinner}>TBA</div>
-              )}
+            <div key={key} style={{ background: '#14141f', border: key === 'champions' ? '2px solid #d4af37' : '1px solid #333', borderRadius: 12, padding: 24, textAlign: 'center' }}>
+              <div style={{ fontSize: 18, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: '#d4af37', marginBottom: 8 }}>
+                {name}
+              </div>
+              <div style={{ fontSize: 28, fontWeight: 700, color: '#fff', marginBottom: 4 }}>
+                {winner}
+              </div>
+              {stat ? (
+                <div style={{ fontSize: 14, color: '#888' }}>{stat}</div>
+              ) : null}
             </div>
           );
         })}
