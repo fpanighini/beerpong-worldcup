@@ -13,6 +13,7 @@ export default function Betting() {
   const { value: odds } = useFirebaseValue('betting/odds');
   const { value: bets } = useFirebaseValue('betting/bets');
   const { value: locked } = useFirebaseValue('betting/locked');
+  const { value: config } = useFirebaseValue('config');
   const { value: matches } = useFirebaseValue('matches');
   const { value: teams } = useFirebaseValue('teams');
   const { value: players } = useFirebaseValue('players');
@@ -143,8 +144,8 @@ export default function Betting() {
             </Card>
           )}
 
-          {/* Pre-tournament markets */}
-          {!locked?.pre_tournament && odds?.pre_tournament && (
+          {/* Pre-tournament markets (hidden once tournament has started) */}
+          {!locked?.pre_tournament && odds?.pre_tournament && (!config?.phase || config.phase === 'setup' || config.phase === 'ceremony') && (
             <Card style={{ marginBottom: 16 }}>
               <h3 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 16, marginBottom: 12, color: 'var(--gold)' }}>
                 Pre-Tournament

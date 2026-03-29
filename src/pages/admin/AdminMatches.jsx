@@ -4,7 +4,7 @@ import { useFirebaseValue } from '../../hooks/useFirebase';
 import { beerpongRef } from '../../config/firebase';
 import { startMatch, sinkCup, undoLastCup, endMatch, pauseTimer, resumeTimer, retroactiveEntry, applyRerack } from '../../utils/matchEngine';
 import { countRemaining } from '../../utils/cupLayout';
-import { lockMatchBetting, resolveMatchBets, writeOdds, writeEloRatings } from '../../utils/bettingEngine';
+import { lockMatchBetting, lockPreTournament, resolveMatchBets, writeOdds, writeEloRatings } from '../../utils/bettingEngine';
 import { generateMatchOdds, getTeamElo, updateEloAfterMatch } from '../../utils/oddsEngine';
 import { recalculateAndWriteStandings, populateKnockoutTeams, populateKnockoutFromSemis, areAllGroupMatchesFinished } from '../../utils/tournament';
 import { checkAndAwardBadges, updateStreaks } from '../../utils/badges';
@@ -93,6 +93,7 @@ export default function AdminMatches() {
           await writeOdds('match/' + matchId, mOdds);
         }
         await lockMatchBetting(matchId);
+        await lockPreTournament(); // Always lock pre-tournament when any match starts
       } catch (e) { console.warn('Betting setup error:', e); }
       await startMatch(matchId, timerMin);
       setSelectedMatchId(matchId);
