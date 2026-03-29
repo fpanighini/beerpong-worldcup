@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFirebaseValue } from '../hooks/useFirebase';
+import { exportTournamentData } from '../utils/excelExport';
 import Card from '../components/ui/Card';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
@@ -8,6 +10,10 @@ export default function Stats() {
   const { value: players } = useFirebaseValue('players');
   const { value: teams } = useFirebaseValue('teams');
   const { value: awards } = useFirebaseValue('awards');
+  const { value: standings } = useFirebaseValue('standings');
+  const { value: bettingBalances } = useFirebaseValue('betting/balances');
+  const [compare1, setCompare1] = useState('');
+  const [compare2, setCompare2] = useState('');
 
   if (loading) return <LoadingSpinner />;
 
@@ -67,6 +73,81 @@ export default function Stats() {
   return (
     <div className="page-stats">
       <h2 className="page-title">STATISTICS</h2>
+
+      <div style={{ marginBottom: 20, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button className="btn btn-primary btn-small" onClick={() => {
+          exportTournamentData({ matches, players, teams, standings, awards, bettingBalances });
+        }}>
+          Export to Excel
+        </button>
+      </div>
+
+      {/* Player Comparison */}
+      <Card style={{ marginBottom: 20 }}>
+        <h3 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 16, marginBottom: 12 }}>
+          Player Comparison
+        </h3>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
+          <select value={compare1} onChange={(e) => setCompare1(e.target.value)}
+            style={{ background: 'var(--bg-tertiary)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 'var(--radius)', padding: '8px 12px', color: 'var(--text-primary)', fontSize: 14 }}>
+            <option value="">Player 1</option>
+            {Object.entries(players || {}).map(([pid, p]) => (
+              <option key={pid} value={pid}>{p.nickname || p.name}</option>
+            ))}
+          </select>
+          <select value={compare2} onChange={(e) => setCompare2(e.target.value)}
+            style={{ background: 'var(--bg-tertiary)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 'var(--radius)', padding: '8px 12px', color: 'var(--text-primary)', fontSize: 14 }}>
+            <option value="">Player 2</option>
+            {Object.entries(players || {}).map(([pid, p]) => (
+              <option key={pid} value={pid}>{p.nickname || p.name}</option>
+            ))}
+          </select>
+        </div>
+        {compare1 && compare2 && compare1 !== compare2 ? (() => {
+          const stats = (pid) => {
+            let cups = 0, matches = 0;
+            for (const [, m] of Object.entries(matchList.length ? {} : (matches || {}))) {
+              if (m.status !== 'finished') continue;
+              if (m.player_stats?.[pid]) { cups += m.player_stats[pid].cups_scored || 0; matches++; }
+            }
+            // Recalculate properly
+            let c = 0, mt = 0;
+            for (const [, m] of Object.entries(matches || {})) {
+              if (m.status !== 'finished') continue;
+              if (m.player_stats?.[pid]) { c += m.player_stats[pid].cups_scored || 0; mt++; }
+            }
+            return { cups: c, matches: mt, avg: mt ? (c / mt).toFixed(1) : '0.0' };
+          };
+          const s1 = stats(compare1);
+          const s2 = stats(compare2);
+          return (
+            <div className="standings-table">
+              <div className="standings-header">
+                <span className="st-team">Stat</span>
+                <span className="st-num">{getPlayerName(compare1)}</span>
+                <span className="st-num">{getPlayerName(compare2)}</span>
+              </div>
+              <div className="standings-row">
+                <span className="st-team">Cups</span>
+                <span className={`st-num ${s1.cups >= s2.cups ? 'st-pts' : ''}`}>{s1.cups}</span>
+                <span className={`st-num ${s2.cups >= s1.cups ? 'st-pts' : ''}`}>{s2.cups}</span>
+              </div>
+              <div className="standings-row">
+                <span className="st-team">Matches</span>
+                <span className="st-num">{s1.matches}</span>
+                <span className="st-num">{s2.matches}</span>
+              </div>
+              <div className="standings-row">
+                <span className="st-team">Avg</span>
+                <span className={`st-num ${parseFloat(s1.avg) >= parseFloat(s2.avg) ? 'st-pts' : ''}`}>{s1.avg}</span>
+                <span className={`st-num ${parseFloat(s2.avg) >= parseFloat(s1.avg) ? 'st-pts' : ''}`}>{s2.avg}</span>
+              </div>
+            </div>
+          );
+        })() : (
+          <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Select two players to compare.</p>
+        )}
+      </Card>
 
       {/* Awards */}
       {awards && (
