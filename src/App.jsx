@@ -45,8 +45,8 @@ export default function App() {
             <Route path="/teams" element={<Teams />} />
             <Route path="/teams/:teamId" element={<TeamDetail />} />
             <Route path="/bracket" element={<Bracket />} />
-            <Route path="/matches" element={<Matches />} />
-            <Route path="/matches/:matchId" element={<MatchDetail />} />
+            <Route path="/matches" element={<ErrorBoundary><Matches /></ErrorBoundary>} />
+            <Route path="/matches/:matchId" element={<ErrorBoundary><MatchDetail /></ErrorBoundary>} />
             <Route path="/stats" element={<Stats />} />
             <Route path="/gallery" element={<Gallery />} />
 
