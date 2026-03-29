@@ -1818,12 +1818,6 @@ img {
 
 .standings-table {
   width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.standings-table-wrapper {
-  min-width: 420px;
 }
 
 .standings-header,
@@ -1881,6 +1875,7 @@ img {
   .st-num { width: 36px; font-size: 12px; }
   .st-team { font-size: 12px; min-width: 60px; }
   .standings-header, .standings-row { padding: 6px 8px; gap: 2px; }
+  .st-hide-mobile { display: none; }
 }
 
 .st-pts {
@@ -2300,10 +2295,15 @@ img {
   border-width: 2px;
 }
 
-.bracket-match-final {
+.bracket-final {
   border-color: var(--gold) !important;
   border-width: 2px !important;
   background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(212, 168, 67, 0.08) 100%) !important;
+}
+
+.bracket-semifinal {
+  border-color: var(--gold-dark) !important;
+  border-width: 2px !important;
 }
 
 /* ---- Extra-small phones (< 480px) ---- */

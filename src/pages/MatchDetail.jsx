@@ -97,7 +97,14 @@ export default function MatchDetail() {
         {[
           { team: team1, teamId: match.team1_id },
           { team: team2, teamId: match.team2_id },
-        ].filter(t => t.team).map(({ team, teamId }, idx) => {
+        ].filter(t => t.team)
+         .sort((a, b) => {
+           // Winner always on top
+           if (match.winner_id === a.teamId) return -1;
+           if (match.winner_id === b.teamId) return 1;
+           return 0;
+         })
+         .map(({ team, teamId }, idx) => {
           const isWinner = match.winner_id === teamId;
           const isLoser = match.winner_id && match.winner_id !== teamId;
           const headerColor = isWinner ? 'var(--win-green)' : isLoser ? 'var(--text-muted)' : 'var(--gold)';

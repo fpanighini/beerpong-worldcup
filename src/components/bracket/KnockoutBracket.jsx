@@ -36,8 +36,10 @@ export default function KnockoutBracket({ matches = {}, teams, players }) {
     const team2Display = match.team2_id ? getTeamLabel(match.team2_id) : getSourceLabel(match.team2_source);
     const hasTeams = match.team1_id || match.team2_id;
 
+    const stageClass = match.stage === 'final' ? ' bracket-final' : match.stage === 'semifinal' ? ' bracket-semifinal' : '';
+
     const content = (
-      <div className={'bracket-match' + (match.status === 'live' ? ' bracket-live' : '')}>
+      <div className={'bracket-match' + (match.status === 'live' ? ' bracket-live' : '') + stageClass}>
         <div className="bracket-label">{label}</div>
         <div className="bracket-team">
           <span>{team1Display}</span>
