@@ -201,8 +201,10 @@ async function simulate() {
           t2Cups--;
         }
       }
+      // Check if match ended (knockout: stop immediately when one side hits 0)
+      if (t2Cups <= 0) break;
       // Team 2 attacks team 1's cups
-      if (t1Cups > 0 && Math.random() < 0.55) {
+      if (Math.random() < 0.55 && t1Cups > 0) {
         const unsunk = Object.entries(cups.team1).filter(([, c]) => !c.sunk).map(([i]) => Number(i));
         if (unsunk.length > 0) {
           const cupIdx = pick(unsunk);
@@ -220,9 +222,9 @@ async function simulate() {
     if (score.team1 > score.team2) winnerId = t1Id;
     else if (score.team2 > score.team1) winnerId = t2Id;
     else if (!allowDraw) {
-      // Knockout tiebreaker: randomly pick a winner and give +1
-      if (Math.random() < 0.5) { score.team1++; winnerId = t1Id; }
-      else { score.team2++; winnerId = t2Id; }
+      // Tiebreaker for group matches that hit maxTurns with equal cups
+      // In knockout this shouldn't happen since we break on 0 cups
+      winnerId = Math.random() < 0.5 ? t1Id : t2Id;
     }
 
     return { score, winnerId, playerStats, cups };
