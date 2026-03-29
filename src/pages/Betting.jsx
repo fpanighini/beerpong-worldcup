@@ -269,7 +269,7 @@ export default function Betting() {
                     <span className="betting-bet-selection">{resolveSelection(bet)}</span>
                   </div>
                   <div className="betting-bet-numbers">
-                    <span>{bet.amount} coins @ {bet.odds}x</span>
+                    <span>{bet.amount} coins @ {Number(bet.odds || 0).toFixed(2)}x</span>
                     <span className={`match-badge match-status-${bet.status === 'won' ? 'finished' : bet.status === 'lost' ? 'upcoming' : 'live'}`}>
                       {bet.status === 'won' ? `WON +${bet.payout}` : (bet.status || 'pending').toUpperCase()}
                     </span>
@@ -287,21 +287,25 @@ export default function Betting() {
             <div className="standings-header">
               <span className="st-pos">#</span>
               <span className="st-team">Player</span>
-              <span className="st-num">Balance</span>
+              <span className="st-num st-wide">Balance</span>
               <span className="st-num">Bets</span>
-              <span className="st-num">Won</span>
+              <span className="st-num st-wide">Share</span>
             </div>
-            {leaderboard.map(([pid, bal], i) => (
-              <div key={pid} className={`standings-row ${pid === playerId ? 'standings-qualifying' : ''}`}>
+            {leaderboard.map(([pid, bal], i) => {
+              const totalCoins = leaderboard.reduce((s, [, b]) => s + (b.balance || 0), 0);
+              const share = totalCoins > 0 ? ((bal.balance || 0) / totalCoins * 100).toFixed(1) : '0.0';
+              return (
+              <div key={pid} className={'standings-row' + (pid === playerId ? ' standings-qualifying' : '')}>
                 <span className="st-pos">{i + 1}</span>
                 <span className="st-team">
-                  <Link to={`/players/${pid}`}>{getPlayerName(pid)}</Link>
+                  <Link to={'/players/' + pid}>{getPlayerName(pid)}</Link>
                 </span>
-                <span className="st-num st-pts">{(bal.balance || 0).toLocaleString()}</span>
+                <span className="st-num st-pts st-wide">{(bal.balance || 0).toLocaleString()}</span>
                 <span className="st-num">{bal.bets_placed || 0}</span>
-                <span className="st-num">{bal.bets_won || 0}</span>
+                <span className="st-num st-wide">{share}%</span>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -319,7 +323,7 @@ export default function Betting() {
                     <span className="betting-bet-category">{(bet.category || '').replace(/_/g, ' ')} — {resolveSelection(bet)}</span>
                   </div>
                   <div className="betting-bet-numbers">
-                    <span>{bet.amount} @ {bet.odds}x</span>
+                    <span>{bet.amount} @ {Number(bet.odds || 0).toFixed(2)}x</span>
                     <span className={`match-badge match-status-${bet.status === 'won' ? 'finished' : bet.status === 'lost' ? 'upcoming' : 'live'}`}>
                       {(bet.status || 'pending').toUpperCase()}
                     </span>

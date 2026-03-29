@@ -16,68 +16,48 @@ export default function GroupTable({ groupName, standings = [], teams, players }
     return b.cups_for - a.cups_for;
   });
 
-  const middleCols = [
-    { key: 'played', label: 'P' },
-    { key: 'won', label: 'W' },
-    { key: 'drawn', label: 'D' },
-    { key: 'lost', label: 'L' },
-    { key: 'cups_for', label: 'GF' },
-    { key: 'cups_against', label: 'GA' },
-  ];
-
   return (
     <div className="group-table">
       <h3 className="group-table-title">{groupName}</h3>
-      <div className="gt-wrapper">
-        {/* Fixed left: # + Team */}
-        <div className="gt-fixed-left">
-          <div className="gt-header-cell gt-pos">#</div>
-          {sorted.map((s, i) => (
-            <div key={s.teamId} className={'gt-cell gt-pos' + (i < 2 ? ' gt-qualifying' : '')}>
-              {i + 1}
-            </div>
-          ))}
-        </div>
-        <div className="gt-fixed-left gt-team-col">
-          <div className="gt-header-cell">Team</div>
-          {sorted.map((s, i) => (
-            <div key={s.teamId} className={'gt-cell' + (i < 2 ? ' gt-qualifying' : '')}>
-              <Link to={'/teams/' + s.teamId} className="gt-team-link">{getTeamLabel(s.teamId)}</Link>
-            </div>
-          ))}
-        </div>
-
-        {/* Scrollable middle: P W D L GF GA */}
-        <div className="gt-scroll-middle">
-          {middleCols.map((col) => (
-            <div key={col.key} className="gt-scroll-col">
-              <div className="gt-header-cell gt-num">{col.label}</div>
-              {sorted.map((s, i) => (
-                <div key={s.teamId} className={'gt-cell gt-num' + (i < 2 ? ' gt-qualifying' : '')}>
-                  {s[col.key] || 0}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-
-        {/* Fixed right: GD + Pts */}
-        <div className="gt-fixed-right">
-          <div className="gt-header-cell gt-num">GD</div>
-          {sorted.map((s, i) => (
-            <div key={s.teamId} className={'gt-cell gt-num' + (i < 2 ? ' gt-qualifying' : '')}>
-              {s.cup_diff > 0 ? '+' + s.cup_diff : s.cup_diff || 0}
-            </div>
-          ))}
-        </div>
-        <div className="gt-fixed-right">
-          <div className="gt-header-cell gt-num gt-pts">Pts</div>
-          {sorted.map((s, i) => (
-            <div key={s.teamId} className={'gt-cell gt-num gt-pts' + (i < 2 ? ' gt-qualifying' : '')}>
-              {s.points || 0}
-            </div>
-          ))}
-        </div>
+      <div className="gt-scroll-container">
+        <table className="gt-table">
+          <thead>
+            <tr>
+              <th className="gt-th gt-sticky-left gt-col-pos">#</th>
+              <th className="gt-th gt-sticky-left gt-col-team" style={{ left: 28 }}>Team</th>
+              <th className="gt-th gt-col-num">P</th>
+              <th className="gt-th gt-col-num">W</th>
+              <th className="gt-th gt-col-num">D</th>
+              <th className="gt-th gt-col-num">L</th>
+              <th className="gt-th gt-col-num">GF</th>
+              <th className="gt-th gt-col-num">GA</th>
+              <th className="gt-th gt-sticky-right gt-col-num" style={{ right: 40 }}>GD</th>
+              <th className="gt-th gt-sticky-right gt-col-pts" style={{ right: 0 }}>Pts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((s, i) => (
+              <tr key={s.teamId} className={i < 2 ? 'gt-qualifying-row' : ''}>
+                <td className="gt-td gt-sticky-left gt-col-pos">{i + 1}</td>
+                <td className="gt-td gt-sticky-left gt-col-team" style={{ left: 28 }}>
+                  <Link to={'/teams/' + s.teamId} className="gt-team-link">{getTeamLabel(s.teamId)}</Link>
+                </td>
+                <td className="gt-td gt-col-num">{s.played || 0}</td>
+                <td className="gt-td gt-col-num">{s.won || 0}</td>
+                <td className="gt-td gt-col-num">{s.drawn || 0}</td>
+                <td className="gt-td gt-col-num">{s.lost || 0}</td>
+                <td className="gt-td gt-col-num">{s.cups_for || 0}</td>
+                <td className="gt-td gt-col-num">{s.cups_against || 0}</td>
+                <td className="gt-td gt-sticky-right gt-col-num" style={{ right: 40 }}>
+                  {s.cup_diff > 0 ? '+' + s.cup_diff : s.cup_diff || 0}
+                </td>
+                <td className="gt-td gt-sticky-right gt-col-pts" style={{ right: 0 }}>
+                  {s.points || 0}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

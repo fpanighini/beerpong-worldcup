@@ -1822,37 +1822,22 @@ img {
   width: 100%;
 }
 
-/* ---- Group Table (fixed edges + scrollable middle) ---- */
-.gt-wrapper {
-  display: flex;
+/* ---- Group Table (HTML table with sticky columns) ---- */
+.gt-scroll-container {
   width: 100%;
-  background: var(--bg-secondary);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-.gt-fixed-left,
-.gt-fixed-right {
-  flex-shrink: 0;
-}
-
-.gt-team-col {
-  min-width: 80px;
-  flex: 1;
-}
-
-.gt-scroll-middle {
-  display: flex;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  flex-shrink: 1;
+  border-radius: var(--radius);
 }
 
-.gt-scroll-col {
-  flex-shrink: 0;
+.gt-table {
+  width: 100%;
+  min-width: 400px;
+  border-collapse: collapse;
+  background: var(--bg-secondary);
 }
 
-.gt-header-cell {
+.gt-th {
   padding: 8px 6px;
   font-family: var(--font-heading);
   font-size: 11px;
@@ -1862,32 +1847,55 @@ img {
   color: var(--text-muted);
   background: var(--bg-tertiary);
   white-space: nowrap;
+  text-align: center;
 }
 
-.gt-cell {
+.gt-td {
   padding: 8px 6px;
   font-size: 13px;
   color: var(--text-primary);
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   white-space: nowrap;
+  text-align: center;
+  background: var(--bg-secondary);
 }
 
-.gt-pos {
+.gt-sticky-left {
+  position: sticky;
+  z-index: 2;
+}
+
+.gt-sticky-right {
+  position: sticky;
+  z-index: 2;
+}
+
+.gt-sticky-left.gt-th,
+.gt-sticky-right.gt-th {
+  z-index: 3;
+}
+
+.gt-col-pos {
   width: 28px;
-  text-align: center;
+  left: 0;
 }
 
-.gt-num {
+.gt-col-team {
+  text-align: left;
+  min-width: 90px;
+}
+
+.gt-col-num {
   width: 36px;
-  text-align: center;
 }
 
-.gt-pts {
+.gt-col-pts {
+  width: 40px;
   font-weight: 700;
   color: var(--gold);
 }
 
-.gt-qualifying {
+.gt-qualifying-row td:first-child {
   border-left: 3px solid var(--gold);
 }
 
@@ -1901,9 +1909,10 @@ img {
 }
 
 @media (min-width: 768px) {
-  .gt-num { width: 40px; }
-  .gt-cell { font-size: 14px; }
-  .gt-header-cell { font-size: 12px; }
+  .gt-col-num { width: 42px; }
+  .gt-td { font-size: 14px; }
+  .gt-th { font-size: 12px; }
+  .gt-col-team { min-width: 120px; }
 }
 
 .standings-header,
@@ -1967,6 +1976,14 @@ img {
 .st-pts {
   font-weight: 700;
   color: var(--gold);
+}
+
+.st-wide {
+  width: 64px;
+}
+
+@media (min-width: 768px) {
+  .st-wide { width: 80px; }
 }
 
 .bracket-groups {
