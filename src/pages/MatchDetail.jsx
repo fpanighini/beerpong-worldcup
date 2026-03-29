@@ -60,12 +60,12 @@ export default function MatchDetail() {
         )}
 
         <div className="match-detail-meta">
-          <span className={`match-badge match-status-${match.status}`}>
-            {match.status === 'live' && '● '}
-            {match.status.toUpperCase()}
+          <span className={'match-badge match-status-' + (match.status || 'upcoming')}>
+            {match.status === 'live' ? '● ' : ''}
+            {(match.status || 'upcoming').toUpperCase()}
           </span>
           <span style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'capitalize' }}>
-            {match.stage === 'group' ? `Group ${match.group_id === 'groupA' ? 'A' : 'B'}` : match.stage.replace('_', ' ')}
+            {match.stage === 'group' ? 'Group ' + (match.group_id === 'groupA' ? 'A' : 'B') : (match.stage || '').replace(/_/g, ' ')}
           </span>
         </div>
       </Card>

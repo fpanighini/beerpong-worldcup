@@ -265,13 +265,13 @@ export default function Betting() {
               {myBets.sort((a, b) => (b[1].placed_at || 0) - (a[1].placed_at || 0)).map(([bid, bet]) => (
                 <div key={bid} className={`betting-bet-card betting-bet-${bet.status}`}>
                   <div className="betting-bet-info">
-                    <span className="betting-bet-category">{bet.category.replace(/_/g, ' ')}</span>
+                    <span className="betting-bet-category">{(bet.category || '').replace(/_/g, ' ')}</span>
                     <span className="betting-bet-selection">{resolveSelection(bet)}</span>
                   </div>
                   <div className="betting-bet-numbers">
                     <span>{bet.amount} coins @ {bet.odds}x</span>
                     <span className={`match-badge match-status-${bet.status === 'won' ? 'finished' : bet.status === 'lost' ? 'upcoming' : 'live'}`}>
-                      {bet.status === 'won' ? `WON +${bet.payout}` : bet.status.toUpperCase()}
+                      {bet.status === 'won' ? `WON +${bet.payout}` : (bet.status || 'pending').toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -316,12 +316,12 @@ export default function Betting() {
                 <div key={bid} className={`betting-bet-card betting-bet-${bet.status}`}>
                   <div className="betting-bet-info">
                     <span className="admin-table-name">{getPlayerName(bet.player_id)}</span>
-                    <span className="betting-bet-category">{bet.category.replace(/_/g, ' ')} — {resolveSelection(bet)}</span>
+                    <span className="betting-bet-category">{(bet.category || '').replace(/_/g, ' ')} — {resolveSelection(bet)}</span>
                   </div>
                   <div className="betting-bet-numbers">
                     <span>{bet.amount} @ {bet.odds}x</span>
                     <span className={`match-badge match-status-${bet.status === 'won' ? 'finished' : bet.status === 'lost' ? 'upcoming' : 'live'}`}>
-                      {bet.status.toUpperCase()}
+                      {(bet.status || 'pending').toUpperCase()}
                     </span>
                   </div>
                 </div>

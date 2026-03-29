@@ -22,7 +22,7 @@ export default function Matches() {
   const matchList = matches ? Object.entries(matches) : [];
 
   const filtered = filter === 'all' ? matchList : matchList.filter(([, m]) => m.stage === filter);
-  const sorted = filtered.sort((a, b) => {
+  const sorted = [...filtered].sort((a, b) => {
     // Live matches first, then by order
     if (a[1].status === 'live' && b[1].status !== 'live') return -1;
     if (b[1].status === 'live' && a[1].status !== 'live') return 1;

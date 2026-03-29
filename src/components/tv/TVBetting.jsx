@@ -73,7 +73,7 @@ export default function TVBetting() {
 
   const leaderboard = balances
     ? Object.entries(balances)
-        .map(([id, bal]) => ({ id, balance: typeof bal === 'number' ? bal : bal?.amount || 0 }))
+        .map(([id, bal]) => ({ id, balance: typeof bal === 'number' ? bal : bal?.balance || 0 }))
         .sort((a, b) => b.balance - a.balance)
         .slice(0, 10)
     : [];

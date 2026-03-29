@@ -30,11 +30,11 @@ export default function MatchCard({ matchId, match, teams, players }) {
         </div>
         <div className="match-card-meta">
           <span className={`match-badge ${statusClass}`}>
-            {match.status === 'live' && '● '}
-            {match.status.toUpperCase()}
+            {match.status === 'live' ? '● ' : ''}
+            {(match.status || 'upcoming').toUpperCase()}
           </span>
           <span className="match-card-stage">
-            {match.stage === 'group' ? `Group ${match.group_id === 'groupA' ? 'A' : 'B'}` : match.stage.replace('_', ' ')}
+            {match.stage === 'group' ? 'Group ' + (match.group_id === 'groupA' ? 'A' : 'B') : (match.stage || '').replace(/_/g, ' ')}
           </span>
         </div>
       </div>

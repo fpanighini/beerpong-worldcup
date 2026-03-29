@@ -140,8 +140,10 @@ export default function TVTaleOfTape({ team1Id, team2Id }) {
 
   const t1Stats = computeTeamStats(team1Id);
   const t2Stats = computeTeamStats(team2Id);
-  const t1Elo = elo?.[team1Id] || 1000;
-  const t2Elo = elo?.[team2Id] || 1000;
+  const t1 = teams?.[team1Id];
+  const t2 = teams?.[team2Id];
+  const t1Elo = t1 ? Math.round(((elo?.[t1.player1_id] || 1000) + (elo?.[t1.player2_id] || 1000)) / 2) : 1000;
+  const t2Elo = t2 ? Math.round(((elo?.[t2.player1_id] || 1000) + (elo?.[t2.player2_id] || 1000)) / 2) : 1000;
 
   const compareStat = (v1, v2) => {
     if (v1 > v2) return { s1: styles.better, s2: styles.worse };

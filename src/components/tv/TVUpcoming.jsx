@@ -133,7 +133,7 @@ export default function TVUpcoming() {
   }
 
   const [matchId, match] = next;
-  const matchOdds = odds?.[matchId];
+  const matchOdds = odds?.match?.[matchId];
 
   const stageLabel = match.stage === 'group'
     ? `Group Stage`

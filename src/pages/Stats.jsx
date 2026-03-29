@@ -104,22 +104,16 @@ export default function Stats() {
           </select>
         </div>
         {compare1 && compare2 && compare1 !== compare2 ? (() => {
-          const stats = (pid) => {
-            let cups = 0, matches = 0;
-            for (const [, m] of Object.entries(matchList.length ? {} : (matches || {}))) {
-              if (m.status !== 'finished') continue;
-              if (m.player_stats?.[pid]) { cups += m.player_stats[pid].cups_scored || 0; matches++; }
-            }
-            // Recalculate properly
-            let c = 0, mt = 0;
+          const getPlayerStats = (pid) => {
+            let cups = 0, mt = 0;
             for (const [, m] of Object.entries(matches || {})) {
               if (m.status !== 'finished') continue;
-              if (m.player_stats?.[pid]) { c += m.player_stats[pid].cups_scored || 0; mt++; }
+              if (m.player_stats?.[pid]) { cups += m.player_stats[pid].cups_scored || 0; mt++; }
             }
-            return { cups: c, matches: mt, avg: mt ? (c / mt).toFixed(1) : '0.0' };
+            return { cups, matches: mt, avg: mt ? (cups / mt).toFixed(1) : '0.0' };
           };
-          const s1 = stats(compare1);
-          const s2 = stats(compare2);
+          const s1 = getPlayerStats(compare1);
+          const s2 = getPlayerStats(compare2);
           return (
             <div className="standings-table">
               <div className="standings-header">

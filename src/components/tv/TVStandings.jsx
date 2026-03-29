@@ -93,9 +93,8 @@ export default function TVStandings() {
       <div style={styles.title}>Group Standings</div>
       <div style={styles.groupsRow}>
         {groupEntries.map(([groupId, group]) => {
-          const teamIds = group.teams || [];
-          const groupStandings = teamIds
-            .map((tid) => ({ teamId: tid, ...(standings?.[tid] || {}) }))
+          const groupStandingsData = standings?.[groupId];
+          const groupStandings = (groupStandingsData ? Object.values(groupStandingsData) : (group.team_ids || []).map(tid => ({ teamId: tid })))
             .sort((a, b) => {
               if ((b.points || 0) !== (a.points || 0)) return (b.points || 0) - (a.points || 0);
               if ((b.cup_diff || 0) !== (a.cup_diff || 0)) return (b.cup_diff || 0) - (a.cup_diff || 0);

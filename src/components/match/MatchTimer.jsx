@@ -18,9 +18,11 @@ function formatTime(ms) {
  */
 export default function MatchTimer({ timer, isAdmin = false, onPause, onResume, onTimeUp }) {
   const [remaining, setRemaining] = useState(null);
+  const [timeUpFired, setTimeUpFired] = useState(false);
 
   useEffect(() => {
     if (!timer) return;
+    setTimeUpFired(false); // Reset when timer changes
 
     if (timer.paused) {
       setRemaining(timer.remaining_ms || 0);
@@ -32,7 +34,8 @@ export default function MatchTimer({ timer, isAdmin = false, onPause, onResume, 
       const left = Math.max(0, timer.duration_ms - elapsed);
       setRemaining(left);
 
-      if (left <= 0 && onTimeUp) {
+      if (left <= 0 && onTimeUp && !timeUpFired) {
+        setTimeUpFired(true);
         onTimeUp();
       }
     };

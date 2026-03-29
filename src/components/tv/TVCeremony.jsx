@@ -145,6 +145,7 @@ export default function TVCeremony({ step = 0 }) {
   const { value: teams, loading: l2 } = useFirebaseValue('teams');
   const { value: groups, loading: l3 } = useFirebaseValue('groups');
   const { value: currentIndex, loading: l4 } = useFirebaseValue('ceremony/current_player_index');
+  const { value: ceremony } = useFirebaseValue('ceremony');
 
   if (l1 || l2 || l3 || l4) return <LoadingSpinner />;
 

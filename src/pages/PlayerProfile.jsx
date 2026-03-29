@@ -35,7 +35,7 @@ export default function PlayerProfile() {
     totalCups += playerCups;
 
     if (match.winner_id === teamId) wins++;
-    else if (match.winner_id === null) draws++;
+    else if (!match.winner_id) draws++;
     else losses++;
   }
 
