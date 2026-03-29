@@ -1779,8 +1779,8 @@ img {
 .standings-row {
   display: flex;
   align-items: center;
-  padding: 8px 10px;
-  gap: 4px;
+  padding: 10px 12px;
+  gap: 6px;
 }
 
 .standings-header {
@@ -1820,15 +1820,16 @@ img {
 }
 
 .st-num {
-  width: 40px;
+  width: 48px;
   text-align: center;
   flex-shrink: 0;
   font-size: 13px;
 }
 
 @media (max-width: 767px) {
-  .st-num { width: 32px; font-size: 12px; }
-  .st-team { font-size: 12px; }
+  .st-num { width: 36px; font-size: 12px; }
+  .st-team { font-size: 12px; min-width: 60px; }
+  .standings-header, .standings-row { padding: 6px 8px; gap: 2px; }
 }
 
 .st-pts {

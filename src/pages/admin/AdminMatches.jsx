@@ -132,20 +132,42 @@ export default function AdminMatches() {
 
   const postMatchProcessing = postMatchRef.current = async (matchId) => {
     try {
-      const snap = await get(beerpongRef('matches/' + matchId));
-      const finishedMatch = snap.val();
-      if (!finishedMatch || !teams) return;
-      await resolveMatchBets(matchId, finishedMatch, teams, players);
-      if (elo) {
-        const newElo = updateEloAfterMatch(elo, finishedMatch, teams);
-        await writeEloRatings(newElo);
+      // Read fresh data from Firebase (not stale React state)
+      const [matchSnap, allMatchesSnap, groupsSnap, teamsSnap, eloSnap] = await Promise.all([
+        get(beerpongRef('matches/' + matchId)),
+        get(beerpongRef('matches')),
+        get(beerpongRef('groups')),
+        get(beerpongRef('teams')),
+        get(beerpongRef('elo')),
+      ]);
+      const finishedMatch = matchSnap.val();
+      const allMatchesObj = allMatchesSnap.val() || {};
+      const freshGroups = groupsSnap.val();
+      const freshTeams = teamsSnap.val();
+      const freshElo = eloSnap.val();
+
+      if (!finishedMatch || !freshTeams) return;
+
+      // Resolve bets
+      await resolveMatchBets(matchId, finishedMatch, freshTeams, players).catch(e => console.warn('Bet resolution error:', e));
+
+      // Update Elo
+      if (freshElo) {
+        const newElo = updateEloAfterMatch(freshElo, finishedMatch, freshTeams);
+        await writeEloRatings(newElo).catch(e => console.warn('Elo update error:', e));
       }
-      if (finishedMatch.group_id && groups) {
-        const groupTeamIds = groups[finishedMatch.group_id]?.team_ids || [];
-        await recalculateAndWriteStandings(finishedMatch.group_id, Object.values(matches || {}), groupTeamIds);
+
+      // Recalculate standings
+      if (finishedMatch.group_id && freshGroups) {
+        const groupTeamIds = freshGroups[finishedMatch.group_id]?.team_ids || [];
+        const allMatchesArr = Object.values(allMatchesObj);
+        await recalculateAndWriteStandings(finishedMatch.group_id, allMatchesArr, groupTeamIds)
+          .catch(e => console.warn('Standings error:', e));
       }
-      await checkAndAwardBadges(matchId, finishedMatch, teams, config);
-      await updateStreaks(finishedMatch);
+
+      // Badges and streaks
+      await checkAndAwardBadges(matchId, finishedMatch, freshTeams, config).catch(e => console.warn('Badge error:', e));
+      await updateStreaks(finishedMatch).catch(e => console.warn('Streak error:', e));
     } catch (e) {
       console.warn('Post-match processing error:', e);
     }
