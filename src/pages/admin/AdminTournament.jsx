@@ -386,6 +386,78 @@ export default function AdminTournament() {
         </div>
       )}
 
+      {/* TV Controller */}
+      <div className="admin-section">
+        <h4>TV Controller</h4>
+        <div className="admin-section-row">
+          <label>View</label>
+          <select
+            value={config?.tv_current_view || 'welcome'}
+            onChange={(e) => set(beerpongRef('ceremony/tv_current_view'), e.target.value)}
+          >
+            <option value="welcome">Welcome</option>
+            <option value="match">Live Match</option>
+            <option value="standings">Standings</option>
+            <option value="bracket">Bracket</option>
+            <option value="scorers">Top Scorers</option>
+            <option value="betting">Betting Leaderboard</option>
+            <option value="upcoming">Upcoming Match</option>
+            <option value="tale_of_tape">Tale of the Tape</option>
+            <option value="ceremony">Ceremony</option>
+            <option value="awards">Awards</option>
+          </select>
+        </div>
+        <div className="admin-section-row">
+          <label>Match</label>
+          <select onChange={(e) => set(beerpongRef('ceremony/tv_match_id'), e.target.value || null)}>
+            <option value="">— Select match —</option>
+            {matchList.filter(([, m]) => m.status === 'live' || m.status === 'upcoming').map(([id, m]) => (
+              <option key={id} value={id}>
+                {getTeamLabel(m.team1_id)} vs {getTeamLabel(m.team2_id)} ({m.status})
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="admin-section-row">
+          <label>Tape Team 1</label>
+          <select onChange={(e) => set(beerpongRef('ceremony/tv_tale_team1_id'), e.target.value || null)}>
+            <option value="">— Select —</option>
+            {teamList.map(([id]) => (
+              <option key={id} value={id}>{getTeamLabel(id)}</option>
+            ))}
+          </select>
+        </div>
+        <div className="admin-section-row">
+          <label>Tape Team 2</label>
+          <select onChange={(e) => set(beerpongRef('ceremony/tv_tale_team2_id'), e.target.value || null)}>
+            <option value="">— Select —</option>
+            {teamList.map(([id]) => (
+              <option key={id} value={id}>{getTeamLabel(id)}</option>
+            ))}
+          </select>
+        </div>
+        <div className="admin-section-row">
+          <label>Ceremony Step</label>
+          <div className="btn-row" style={{ marginTop: 0 }}>
+            <button className="btn btn-small btn-secondary" onClick={() => {
+              const snap = config?.ceremony_step || 0;
+              set(beerpongRef('ceremony/step'), Math.max(0, snap - 1));
+            }}>Prev</button>
+            <span style={{ padding: '6px 12px', fontFamily: 'var(--font-heading)', color: 'var(--gold)' }}>
+              Step {config?.ceremony_step || 0}
+            </span>
+            <button className="btn btn-small btn-primary" onClick={() => {
+              const snap = config?.ceremony_step || 0;
+              set(beerpongRef('ceremony/step'), Math.min(6, snap + 1));
+            }}>Next</button>
+            <button className="btn btn-small btn-secondary" onClick={() => {
+              const idx = config?.ceremony_player_index || 0;
+              set(beerpongRef('ceremony/current_player_index'), idx + 1);
+            }}>Next Player</button>
+          </div>
+        </div>
+      </div>
+
       {/* Confirm Modal */}
       {confirmAction && (
         <Modal
