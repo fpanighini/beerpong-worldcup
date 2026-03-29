@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { get } from 'firebase/database';
 import { useFirebaseValue } from '../../hooks/useFirebase';
 import { beerpongRef } from '../../config/firebase';
@@ -40,6 +40,19 @@ export default function AdminMatches() {
   const [retroMatchId, setRetroMatchId] = useState(null);
   const [retroScore, setRetroScore] = useState({ team1: 0, team2: 0 });
   const [retroStats, setRetroStats] = useState({});
+
+  // Ref to hold post-match processing function (set after early return, called from useCallback)
+  const postMatchRef = useRef(null);
+
+  // useCallback MUST be before any early returns (Rules of Hooks)
+  const handleTimeUp = useCallback(async () => {
+    if (!selectedMatchId) return;
+    try {
+      await endMatch(selectedMatchId);
+      if (postMatchRef.current) await postMatchRef.current(selectedMatchId);
+      setSelectedMatchId(null);
+    } catch (e) { console.warn('TimeUp error:', e); }
+  }, [selectedMatchId]);
 
   if (matchesLoading) return <LoadingSpinner />;
 
@@ -117,7 +130,7 @@ export default function AdminMatches() {
     }
   };
 
-  const postMatchProcessing = async (matchId) => {
+  const postMatchProcessing = postMatchRef.current = async (matchId) => {
     try {
       const snap = await get(beerpongRef('matches/' + matchId));
       const finishedMatch = snap.val();
@@ -149,14 +162,6 @@ export default function AdminMatches() {
       setError(safeStr(err?.message || err));
     }
   };
-
-  const handleTimeUp = useCallback(async () => {
-    if (!selectedMatchId) return;
-    try {
-      await endMatch(selectedMatchId);
-      setSelectedMatchId(null);
-    } catch (e) { console.warn('TimeUp error:', e); }
-  }, [selectedMatchId]);
 
   const handleRerack = async (formationKey) => {
     if (!showRerack || !selectedMatchId) return;
