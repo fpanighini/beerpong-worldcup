@@ -96,13 +96,13 @@ export default function PlayerProfile() {
           <div className="profile-details">
             {streak.current_on_fire > 0 && (
               <div className="detail">
-                <span>Current Streak</span>
-                <span style={{ color: 'var(--live-red)' }}>{streak.current_on_fire} consecutive matches with 3+ cups</span>
+                <span>Current</span>
+                <span style={{ color: 'var(--live-red)' }}>On Fire x{streak.current_on_fire}</span>
               </div>
             )}
             <div className="detail">
               <span>Best Streak</span>
-              <span>{streak.best_on_fire || 0} consecutive matches with 3+ cups</span>
+              <span>{streak.best_on_fire || 0} matches</span>
             </div>
           </div>
         </Card>
