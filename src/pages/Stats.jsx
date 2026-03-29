@@ -60,14 +60,23 @@ export default function Stats() {
     .sort((a, b) => b.wins - a.wins || b.scored - a.scored);
 
   const AWARD_LABELS = {
-    golden_boot: 'Golden Boot',
+    golden_boot: 'Top Scorer',
     best_bettor: 'Best Bettor',
-    clutch_player: 'Clutch Player',
+    clutch_player: 'Knockout Star',
     mvp: 'MVP',
     champions: 'Champions',
     the_wall: 'The Wall',
     top_scoring_team: 'Top Scoring Team',
     the_underdog: 'The Underdog',
+  };
+
+  const AWARD_STAT_LABELS = {
+    golden_boot: (a) => a.cups_scored ? a.cups_scored + ' cups' : null,
+    clutch_player: (a) => a.knockout_cups ? a.knockout_cups + ' knockout cups' : null,
+    the_wall: (a) => a.cups_conceded != null ? a.cups_conceded + ' cups conceded' : null,
+    top_scoring_team: (a) => a.cups_scored ? a.cups_scored + ' cups scored' : null,
+    best_bettor: (a) => a.final_balance ? a.final_balance.toLocaleString() + ' coins' : null,
+    mvp: (a) => a.score ? 'Score: ' + a.score.toFixed(1) : null,
   };
 
   return (
@@ -151,9 +160,12 @@ export default function Stats() {
           </h3>
           <div className="admin-table">
             {Object.entries(awards).filter(([, v]) => v).map(([key, award]) => (
-              <div key={key} className="admin-table-row">
+              <div key={key} className="admin-table-row" style={{ flexWrap: 'wrap' }}>
                 <div className="admin-table-info">
                   <span className="admin-table-name" style={{ color: 'var(--gold)' }}>{AWARD_LABELS[key] || key}</span>
+                  {AWARD_STAT_LABELS[key] && AWARD_STAT_LABELS[key](award) && (
+                    <span className="admin-table-detail">{AWARD_STAT_LABELS[key](award)}</span>
+                  )}
                 </div>
                 <span style={{ color: 'var(--text-primary)', fontSize: 14 }}>
                   {award.player_id ? getPlayerName(award.player_id) : ''}

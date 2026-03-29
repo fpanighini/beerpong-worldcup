@@ -384,6 +384,66 @@ async function simulate() {
   await fb('/awards', 'PUT', awards);
   await fb('/config/phase', 'PUT', 'finished');
 
+  // 13b. Award badges
+  console.log('    Awarding badges...');
+  const badges = {};
+  const streaks = {};
+  const champTeamForBadges = Object.entries(teamData).find(([, t]) => t.is_champion_pair)?.[0];
+
+  for (const [, m] of Object.entries(allFinalMatches)) {
+    if (m.status !== 'finished') continue;
+    const s1 = m.score?.team1 || 0;
+    const s2 = m.score?.team2 || 0;
+    const winTeamId = m.winner_id;
+    const winTeam = teamData[winTeamId];
+    const loseTeamId = winTeamId === m.team1_id ? m.team2_id : m.team1_id;
+    const loseScore = winTeamId === m.team1_id ? s2 : s1;
+
+    for (const [pid, stats] of Object.entries(m.player_stats || {})) {
+      const cups = stats.cups_scored || 0;
+      // Hat Trick
+      if (cups >= 3) {
+        if (!badges[pid]) badges[pid] = {};
+        if (!badges[pid].hat_trick) badges[pid].hat_trick = { count: 0, matches: [] };
+        badges[pid].hat_trick.count++;
+        badges[pid].hat_trick.matches.push('sim');
+      }
+      // On Fire streak
+      if (!streaks[pid]) streaks[pid] = { current_on_fire: 0, best_on_fire: 0 };
+      if (cups >= 3) {
+        streaks[pid].current_on_fire++;
+        streaks[pid].best_on_fire = Math.max(streaks[pid].best_on_fire, streaks[pid].current_on_fire);
+      } else {
+        streaks[pid].current_on_fire = 0;
+      }
+    }
+
+    if (winTeamId && winTeam && loseScore === 0) {
+      // Perfect Game + Clean Sheet
+      for (const pid of [winTeam.player1_id, winTeam.player2_id]) {
+        if (!badges[pid]) badges[pid] = {};
+        if (!badges[pid].perfect_game) badges[pid].perfect_game = { count: 0, matches: [] };
+        badges[pid].perfect_game.count++;
+        if (!badges[pid].clean_sheet) badges[pid].clean_sheet = { count: 0, matches: [] };
+        badges[pid].clean_sheet.count++;
+      }
+    }
+
+    // Giant Killer
+    if (winTeamId && loseTeamId === champTeamForBadges && winTeam) {
+      for (const pid of [winTeam.player1_id, winTeam.player2_id]) {
+        if (!badges[pid]) badges[pid] = {};
+        if (!badges[pid].giant_killer) badges[pid].giant_killer = { count: 0, matches: [] };
+        badges[pid].giant_killer.count++;
+      }
+    }
+  }
+
+  if (Object.keys(badges).length > 0) await fb('/badges', 'PUT', badges);
+  if (Object.keys(streaks).length > 0) await fb('/streaks', 'PUT', streaks);
+  const badgeCount = Object.values(badges).reduce((s, b) => s + Object.keys(b).length, 0);
+  console.log('    ' + badgeCount + ' badges awarded to ' + Object.keys(badges).length + ' players');
+
   // 14. Summary
   console.log('\n=== TOURNAMENT COMPLETE ===\n');
   const safeTL = (tid) => { try { return getTeamLabel(tid); } catch { return tid; } };

@@ -5,10 +5,8 @@ import LoadingSpinner from '../components/ui/LoadingSpinner';
 
 const STAGES = [
   { key: 'all', label: 'All' },
-  { key: 'group', label: 'Group' },
-  { key: 'semifinal', label: 'Semis' },
-  { key: 'third_place', label: '3rd Place' },
-  { key: 'final', label: 'Final' },
+  { key: 'group', label: 'Group Stage' },
+  { key: 'knockout', label: 'Knockout' },
 ];
 
 export default function Matches() {
@@ -21,7 +19,9 @@ export default function Matches() {
 
   const matchList = matches ? Object.entries(matches) : [];
 
-  const filtered = filter === 'all' ? matchList : matchList.filter(([, m]) => m.stage === filter);
+  const filtered = filter === 'all' ? matchList
+    : filter === 'knockout' ? matchList.filter(([, m]) => m.stage !== 'group')
+    : matchList.filter(([, m]) => m.stage === filter);
   const sorted = [...filtered].sort((a, b) => {
     // Live matches first, then by order
     if (a[1].status === 'live' && b[1].status !== 'live') return -1;
