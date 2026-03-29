@@ -24,14 +24,14 @@ export default function GroupTable({ groupName, standings = [], teams, players }
           <thead>
             <tr>
               <th className="gt-th gt-sticky-left gt-col-pos">#</th>
-              <th className="gt-th gt-sticky-left gt-col-team" style={{ left: 28 }}>Team</th>
+              <th className="gt-th gt-sticky-left gt-col-team" style={{ left: 32 }}>Team</th>
               <th className="gt-th gt-col-num">P</th>
               <th className="gt-th gt-col-num">W</th>
               <th className="gt-th gt-col-num">D</th>
               <th className="gt-th gt-col-num">L</th>
               <th className="gt-th gt-col-num">GF</th>
               <th className="gt-th gt-col-num">GA</th>
-              <th className="gt-th gt-sticky-right gt-col-num" style={{ right: 40 }}>GD</th>
+              <th className="gt-th gt-sticky-right gt-col-num" style={{ right: 44 }}>GD</th>
               <th className="gt-th gt-sticky-right gt-col-pts" style={{ right: 0 }}>Pts</th>
             </tr>
           </thead>
@@ -39,7 +39,7 @@ export default function GroupTable({ groupName, standings = [], teams, players }
             {sorted.map((s, i) => (
               <tr key={s.teamId} className={i < 2 ? 'gt-qualifying-row' : ''}>
                 <td className="gt-td gt-sticky-left gt-col-pos">{i + 1}</td>
-                <td className="gt-td gt-sticky-left gt-col-team" style={{ left: 28 }}>
+                <td className="gt-td gt-sticky-left gt-col-team" style={{ left: 32 }}>
                   <Link to={'/teams/' + s.teamId} className="gt-team-link">{getTeamLabel(s.teamId)}</Link>
                 </td>
                 <td className="gt-td gt-col-num">{s.played || 0}</td>
@@ -48,7 +48,7 @@ export default function GroupTable({ groupName, standings = [], teams, players }
                 <td className="gt-td gt-col-num">{s.lost || 0}</td>
                 <td className="gt-td gt-col-num">{s.cups_for || 0}</td>
                 <td className="gt-td gt-col-num">{s.cups_against || 0}</td>
-                <td className="gt-td gt-sticky-right gt-col-num" style={{ right: 40 }}>
+                <td className="gt-td gt-sticky-right gt-col-num" style={{ right: 44 }}>
                   {s.cup_diff > 0 ? '+' + s.cup_diff : s.cup_diff || 0}
                 </td>
                 <td className="gt-td gt-sticky-right gt-col-pts" style={{ right: 0 }}>

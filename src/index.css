@@ -1832,13 +1832,12 @@ img {
 
 .gt-table {
   width: 100%;
-  min-width: 400px;
   border-collapse: collapse;
   background: var(--bg-secondary);
 }
 
 .gt-th {
-  padding: 8px 6px;
+  padding: 10px 8px;
   font-family: var(--font-heading);
   font-size: 11px;
   font-weight: 600;
@@ -1851,7 +1850,7 @@ img {
 }
 
 .gt-td {
-  padding: 8px 6px;
+  padding: 10px 8px;
   font-size: 13px;
   color: var(--text-primary);
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
@@ -1876,21 +1875,20 @@ img {
 }
 
 .gt-col-pos {
-  width: 28px;
+  width: 32px;
   left: 0;
 }
 
 .gt-col-team {
   text-align: left;
-  min-width: 90px;
 }
 
 .gt-col-num {
-  width: 36px;
+  width: 40px;
 }
 
 .gt-col-pts {
-  width: 40px;
+  width: 44px;
   font-weight: 700;
   color: var(--gold);
 }
@@ -1909,10 +1907,10 @@ img {
 }
 
 @media (min-width: 768px) {
-  .gt-col-num { width: 42px; }
-  .gt-td { font-size: 14px; }
-  .gt-th { font-size: 12px; }
-  .gt-col-team { min-width: 120px; }
+  .gt-col-num { width: 48px; }
+  .gt-col-pts { width: 52px; }
+  .gt-td { font-size: 14px; padding: 10px 10px; }
+  .gt-th { font-size: 12px; padding: 10px 10px; }
 }
 
 .standings-header,
