@@ -41,6 +41,11 @@ export default function Navbar({ onLoginClick, onAdminClick }) {
           <NavLink to="/betting" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={closeMenu}>
             Betting
           </NavLink>
+          {role !== 'spectator' && (
+            <NavLink to="/me" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={closeMenu}>
+              My Page
+            </NavLink>
+          )}
           {isAdmin && (
             <NavLink to="/admin" className={({ isActive }) => `nav-link nav-link-admin ${isActive ? 'active' : ''}`} onClick={closeMenu}>
               Admin

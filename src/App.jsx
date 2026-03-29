@@ -16,6 +16,7 @@ import MatchDetail from './pages/MatchDetail';
 import Betting from './pages/Betting';
 import Stats from './pages/Stats';
 import Gallery from './pages/Gallery';
+import MyPage from './pages/MyPage';
 import NotFound from './pages/NotFound';
 
 import AdminPanel from './pages/admin/AdminPanel';
@@ -51,6 +52,11 @@ export default function App() {
             <Route path="/gallery" element={<Gallery />} />
 
             {/* Participant-only */}
+            <Route path="/me" element={
+              <ProtectedRoute requiredRole="participant">
+                <MyPage />
+              </ProtectedRoute>
+            } />
             <Route path="/betting" element={
               <ProtectedRoute requiredRole="participant">
                 <Betting />

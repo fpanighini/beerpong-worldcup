@@ -166,6 +166,71 @@ async function simulate() {
   await fb('/betting/balances', 'PUT', balances);
   await fb('/betting/locked', 'PUT', { pre_tournament: true });
 
+  // 6b. Place some pre-tournament bets
+  console.log('   Placing pre-tournament bets...');
+  const bets = {};
+  let betCount = 0;
+  for (const pid of playerIds) {
+    // Each player bets on a random team to win champion
+    const randomTeam = pick(teamIds);
+    const betId = 'bet_' + String(++betCount).padStart(3, '0');
+    const amount = rand(200, 800);
+    bets[betId] = {
+      player_id: pid, type: 'pre_tournament', category: 'champion',
+      match_id: null, selection: randomTeam, amount, odds: 4.0 + Math.random() * 4,
+      potential_payout: Math.round(amount * (4 + Math.random() * 4)),
+      status: 'pending', placed_at: Date.now(),
+    };
+    balances[pid].balance -= amount;
+    balances[pid].total_wagered += amount;
+    balances[pid].bets_placed++;
+  }
+  await fb('/betting/bets', 'PUT', bets);
+  await fb('/betting/balances', 'PUT', balances);
+  console.log('   ' + betCount + ' pre-tournament bets placed');
+
+  // 6c. Place match bets during group stage
+  async function placeMatchBets(matchId, match) {
+    for (const pid of playerIds.slice(0, 8)) { // Half the players bet on each match
+      const betId = 'bet_' + String(++betCount).padStart(3, '0');
+      const sel = Math.random() < 0.45 ? 'team1' : Math.random() < 0.8 ? 'team2' : 'draw';
+      const amount = rand(100, 400);
+      if (balances[pid].balance < amount) continue;
+      bets[betId] = {
+        player_id: pid, type: 'pre_match', category: 'match_result',
+        match_id: matchId, selection: sel, amount, odds: 1.8 + Math.random() * 2,
+        potential_payout: Math.round(amount * (1.8 + Math.random() * 2)),
+        status: 'pending', placed_at: Date.now(),
+      };
+      balances[pid].balance -= amount;
+      balances[pid].total_wagered += amount;
+      balances[pid].bets_placed++;
+    }
+  }
+
+  async function resolveMatchBetsLocal(matchId, result) {
+    for (const [betId, bet] of Object.entries(bets)) {
+      if (bet.status !== 'pending' || bet.match_id !== matchId) continue;
+      let won = false;
+      if (bet.category === 'match_result') {
+        if (bet.selection === 'team1' && result.winnerId === fixtures[matchId]?.team1_id) won = true;
+        else if (bet.selection === 'team2' && result.winnerId === fixtures[matchId]?.team2_id) won = true;
+        else if (bet.selection === 'draw' && !result.winnerId) won = true;
+      }
+      bets[betId].status = won ? 'won' : 'lost';
+      bets[betId].resolved_at = Date.now();
+      if (won) {
+        const payout = Math.round(bet.amount * bet.odds);
+        bets[betId].payout = payout;
+        balances[bet.player_id].balance += payout;
+        balances[bet.player_id].total_won += payout;
+        balances[bet.player_id].bets_won++;
+      } else {
+        bets[betId].payout = 0;
+      }
+    }
+  }
+
   // 7. Play group matches
   console.log('\n7. Playing group stage...');
   const groupMatches = Object.entries(fixtures).filter(([, m]) => m.stage === 'group').sort((a, b) => a[1].order - b[1].order);
@@ -252,6 +317,7 @@ async function simulate() {
 
   // Play each group match
   for (const [mid, match] of groupMatches) {
+    await placeMatchBets(mid, match);
     const result = simulateMatch(match.team1_id, match.team2_id, true);
     await fb(`/matches/${mid}`, 'PATCH', {
       status: 'finished', score: result.score, winner_id: result.winnerId,
@@ -259,11 +325,14 @@ async function simulate() {
       finished_at: Date.now(), started_at: Date.now() - 600000,
     });
     updateEloAfterMatch(match, result);
+    await resolveMatchBetsLocal(mid, result);
     console.log(`   ${getTeamLabel(match.team1_id)} ${result.score.team1}-${result.score.team2} ${getTeamLabel(match.team2_id)}${result.winnerId ? '' : ' (draw)'}`);
   }
-  // Write Elo after group stage
+  // Write Elo and bets after group stage
   await fb('/elo', 'PUT', currentElo);
-  console.log('   Elo updated after group stage');
+  await fb('/betting/bets', 'PUT', bets);
+  await fb('/betting/balances', 'PUT', balances);
+  console.log('   Elo + bets updated after group stage (' + betCount + ' total bets)');
 
   // 8. Calculate standings
   console.log('\n8. Calculating standings...');
@@ -409,6 +478,33 @@ async function simulate() {
     mvp: null,
     the_underdog: null,
   };
+
+  // Resolve pre-tournament bets
+  const champWinner = finalMatch ? Object.values(allFinalMatches).find(m => m.stage === 'final')?.winner_id : null;
+  if (champWinner) {
+    for (const [betId, bet] of Object.entries(bets)) {
+      if (bet.status !== 'pending' || bet.type !== 'pre_tournament') continue;
+      const won = bet.selection === champWinner;
+      bets[betId].status = won ? 'won' : 'lost';
+      bets[betId].resolved_at = Date.now();
+      if (won) {
+        const payout = Math.round(bet.amount * bet.odds);
+        bets[betId].payout = payout;
+        balances[bet.player_id].balance += payout;
+        balances[bet.player_id].total_won += payout;
+        balances[bet.player_id].bets_won++;
+      } else { bets[betId].payout = 0; }
+    }
+    await fb('/betting/bets', 'PUT', bets);
+    await fb('/betting/balances', 'PUT', balances);
+    console.log('   Pre-tournament bets resolved');
+  }
+
+  // Update best bettor award
+  const bestBettorEntry = Object.entries(balances).sort((a, b) => b[1].balance - a[1].balance)[0];
+  if (bestBettorEntry) {
+    awards.best_bettor = { player_id: bestBettorEntry[0], final_balance: bestBettorEntry[1].balance };
+  }
 
   await fb('/awards', 'PUT', awards);
   await fb('/config/phase', 'PUT', 'finished');

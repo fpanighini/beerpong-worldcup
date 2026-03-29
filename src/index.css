@@ -255,9 +255,9 @@ img {
 }
 
 .navbar-username {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-secondary);
-  display: none;
+  display: inline;
 }
 
 .admin-badge {
@@ -1820,6 +1820,90 @@ img {
 
 .standings-table {
   width: 100%;
+}
+
+/* ---- Group Table (fixed edges + scrollable middle) ---- */
+.gt-wrapper {
+  display: flex;
+  width: 100%;
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.gt-fixed-left,
+.gt-fixed-right {
+  flex-shrink: 0;
+}
+
+.gt-team-col {
+  min-width: 80px;
+  flex: 1;
+}
+
+.gt-scroll-middle {
+  display: flex;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  flex-shrink: 1;
+}
+
+.gt-scroll-col {
+  flex-shrink: 0;
+}
+
+.gt-header-cell {
+  padding: 8px 6px;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  background: var(--bg-tertiary);
+  white-space: nowrap;
+}
+
+.gt-cell {
+  padding: 8px 6px;
+  font-size: 13px;
+  color: var(--text-primary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+}
+
+.gt-pos {
+  width: 28px;
+  text-align: center;
+}
+
+.gt-num {
+  width: 36px;
+  text-align: center;
+}
+
+.gt-pts {
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.gt-qualifying {
+  border-left: 3px solid var(--gold);
+}
+
+.gt-team-link {
+  color: var(--text-accent);
+  text-decoration: none;
+  font-size: 13px;
+}
+.gt-team-link:hover {
+  color: var(--gold-light);
+}
+
+@media (min-width: 768px) {
+  .gt-num { width: 40px; }
+  .gt-cell { font-size: 14px; }
+  .gt-header-cell { font-size: 12px; }
 }
 
 .standings-header,
