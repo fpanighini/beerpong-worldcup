@@ -87,19 +87,22 @@ export default function PlayerProfile() {
       {/* On Fire Streak */}
       {streak && (streak.current_on_fire > 0 || streak.best_on_fire > 0) && (
         <Card>
-          <h3 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 16, marginBottom: 12 }}>
+          <h3 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 16, marginBottom: 8 }}>
             On Fire Streak
           </h3>
+          <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
+            Consecutive matches scoring 3+ cups
+          </p>
           <div className="profile-details">
             {streak.current_on_fire > 0 && (
               <div className="detail">
-                <span>Current</span>
-                <span style={{ color: 'var(--live-red)' }}>On Fire x{streak.current_on_fire}</span>
+                <span>Current Streak</span>
+                <span style={{ color: 'var(--live-red)' }}>{streak.current_on_fire} consecutive matches with 3+ cups</span>
               </div>
             )}
             <div className="detail">
               <span>Best Streak</span>
-              <span>{streak.best_on_fire || 0} matches</span>
+              <span>{streak.best_on_fire || 0} consecutive matches with 3+ cups</span>
             </div>
           </div>
         </Card>
