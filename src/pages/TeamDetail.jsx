@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useFirebaseValue } from '../hooks/useFirebase';
 import MatchCard from '../components/match/MatchCard';
+import BackButton from '../components/ui/BackButton';
 import Card from '../components/ui/Card';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
@@ -38,6 +39,7 @@ export default function TeamDetail() {
 
   return (
     <div className="page-team-detail">
+      <BackButton to="/teams" label="Teams" />
       <h2 className="page-title">{teamLabel}</h2>
       {team.is_champion_pair && <span className="champion-badge" style={{ marginBottom: 16, display: 'inline-block' }}>DEFENDING CHAMPIONS</span>}
 

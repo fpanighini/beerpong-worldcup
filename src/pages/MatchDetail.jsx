@@ -1,9 +1,9 @@
-import { useParams } from 'react-router-dom';
-import { Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useFirebaseValue } from '../hooks/useFirebase';
 import ScoreDisplay from '../components/match/ScoreDisplay';
 import CupLayout from '../components/match/CupLayout';
 import MatchTimer from '../components/match/MatchTimer';
+import BackButton from '../components/ui/BackButton';
 import Card from '../components/ui/Card';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
@@ -46,6 +46,7 @@ export default function MatchDetail() {
 
   return (
     <div className="page-match-detail">
+      <BackButton to="/matches" label="Matches" />
       <Card>
         <ScoreDisplay
           team1Name={getTeamLabel(team1)}

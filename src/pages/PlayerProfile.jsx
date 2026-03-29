@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useFirebaseValue } from '../hooks/useFirebase';
 import BadgeDisplay from '../components/player/BadgeDisplay';
+import BackButton from '../components/ui/BackButton';
 import Card from '../components/ui/Card';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
@@ -42,6 +43,7 @@ export default function PlayerProfile() {
 
   return (
     <div className="page-player-profile">
+      <BackButton to="/players" label="Players" />
       <Card className="profile-card">
         <div className="profile-header">
           {player.photo_url && (
