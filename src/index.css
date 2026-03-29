@@ -1086,6 +1086,24 @@ img {
   border-bottom: 1px solid var(--gold-dark);
 }
 
+.admin-section h4.collapsible {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+.admin-section h4.collapsible:hover {
+  color: var(--gold-light);
+}
+.admin-section h4.collapsible .collapse-arrow {
+  font-size: 14px;
+  transition: transform var(--transition);
+}
+.admin-section h4.collapsible .collapse-arrow.collapsed {
+  transform: rotate(-90deg);
+}
+
 .admin-section-row {
   display: flex;
   align-items: center;

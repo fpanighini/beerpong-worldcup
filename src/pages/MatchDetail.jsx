@@ -94,20 +94,50 @@ export default function MatchDetail() {
         <h3 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 16, marginBottom: 12, color: 'var(--text-primary)' }}>
           Player Stats
         </h3>
-        <div className="admin-table">
-          {allPlayerIds.map((pid) => (
-            <div key={pid} className="admin-table-row">
-              <div className="admin-table-info">
-                <Link to={`/players/${pid}`} className="admin-table-name" style={{ color: 'var(--text-accent)' }}>
-                  {getPlayerName(pid)}
-                </Link>
-              </div>
-              <span style={{ fontFamily: 'var(--font-heading)', fontSize: 18, color: 'var(--gold)' }}>
+        {/* Team 1 */}
+        {team1 && (
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontFamily: 'var(--font-heading)', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, color: 'var(--gold)', marginBottom: 6, paddingBottom: 4, borderBottom: '1px solid var(--gold-dark)' }}>
+              {getTeamLabel(team1)}
+            </div>
+            <div className="admin-table">
+              {[team1.player1_id, team1.player2_id].map((pid) => (
+                <div key={pid} className="admin-table-row">
+                  <div className="admin-table-info">
+                    <Link to={'/players/' + pid} className="admin-table-name" style={{ color: 'var(--text-accent)' }}>
+                      {getPlayerName(pid)}
+                    </Link>
+                  </div>
+                  <span style={{ fontFamily: 'var(--font-heading)', fontSize: 18, color: 'var(--gold)' }}>
+                    {playerStats[pid]?.cups_scored || 0} cups
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {/* Team 2 */}
+        {team2 && (
+          <div>
+            <div style={{ fontFamily: 'var(--font-heading)', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, color: 'var(--text-secondary)', marginBottom: 6, paddingBottom: 4, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+              {getTeamLabel(team2)}
+            </div>
+            <div className="admin-table">
+              {[team2.player1_id, team2.player2_id].map((pid) => (
+                <div key={pid} className="admin-table-row">
+                  <div className="admin-table-info">
+                    <Link to={'/players/' + pid} className="admin-table-name" style={{ color: 'var(--text-accent)' }}>
+                      {getPlayerName(pid)}
+                    </Link>
+                  </div>
+              <span style={{ fontFamily: 'var(--font-heading)', fontSize: 18, color: 'var(--text-secondary)' }}>
                 {playerStats[pid]?.cups_scored || 0} cups
               </span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
+        )}
       </Card>
 
       {/* Share button */}

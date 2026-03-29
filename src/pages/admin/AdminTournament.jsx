@@ -31,6 +31,9 @@ export default function AdminTournament() {
   const [confirmAction, setConfirmAction] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [collapsed, setCollapsed] = useState({});
+
+  const toggleSection = (key) => setCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
 
   if (configLoading || playersLoading || teamsLoading) return <LoadingSpinner />;
 
@@ -230,7 +233,11 @@ export default function AdminTournament() {
 
       {/* Section 1: Format & Config */}
       <div className="admin-section">
-        <h4>Format & Settings</h4>
+        <h4 className="collapsible" onClick={() => toggleSection('format')}>
+          Format & Settings
+          <span className={'collapse-arrow' + (collapsed.format ? ' collapsed' : '')}>▼</span>
+        </h4>
+        {collapsed.format ? null : <>
         <div className="admin-section-row">
           <label>Format</label>
           <select
@@ -253,11 +260,16 @@ export default function AdminTournament() {
             style={{ width: 80 }}
           />
         </div>
+        </>}
       </div>
 
       {/* Section 2: Phase Control */}
       <div className="admin-section">
-        <h4>Tournament Phase</h4>
+        <h4 className="collapsible" onClick={() => toggleSection('phase')}>
+          Tournament Phase
+          <span className={'collapse-arrow' + (collapsed.phase ? ' collapsed' : '')}>▼</span>
+        </h4>
+        {collapsed.phase ? null : <>
         <div className="phase-stepper">
           {PHASES.map((phase, i) => (
             <span
@@ -277,11 +289,16 @@ export default function AdminTournament() {
             Advance to {PHASE_LABELS[PHASES[phaseIndex + 1]] || '—'}
           </button>
         </div>
+        </>}
       </div>
 
       {/* Section 3: Champion Pair & Team Draw */}
       <div className="admin-section">
-        <h4>Team Draw</h4>
+        <h4 className="collapsible" onClick={() => toggleSection('draw')}>
+          Team Draw {teamList.length > 0 ? '(' + teamList.length + ' teams)' : ''}
+          <span className={'collapse-arrow' + (collapsed.draw ? ' collapsed' : '')}>▼</span>
+        </h4>
+        {collapsed.draw ? null : <>
         <div className="admin-section-row">
           <label>Champion 1</label>
           <select
@@ -340,12 +357,17 @@ export default function AdminTournament() {
             ))}
           </div>
         )}
+        </>}
       </div>
 
       {/* Section 4: Group Draw & Fixtures */}
       {teamList.length > 0 && (
         <div className="admin-section">
-          <h4>Groups & Fixtures</h4>
+          <h4 className="collapsible" onClick={() => toggleSection('groups')}>
+            Groups & Fixtures
+            <span className={'collapse-arrow' + (collapsed.groups ? ' collapsed' : '')}>▼</span>
+          </h4>
+          {collapsed.groups ? null : <>
           <div className="btn-row">
             <button
               className="btn btn-primary btn-small"
@@ -453,12 +475,17 @@ export default function AdminTournament() {
               </div>
             </>
           )}
+          </>}
         </div>
       )}
 
       {/* TV Controller */}
       <div className="admin-section">
-        <h4>TV Controller</h4>
+        <h4 className="collapsible" onClick={() => toggleSection('tv')}>
+          TV Controller
+          <span className={'collapse-arrow' + (collapsed.tv ? ' collapsed' : '')}>▼</span>
+        </h4>
+        {collapsed.tv ? null : <>
         <div className="admin-section-row">
           <label>View</label>
           <select
@@ -534,6 +561,7 @@ export default function AdminTournament() {
             }}>Next Group Team</button>
           </div>
         </div>
+        </>}
       </div>
 
       {/* Confirm Modal */}
