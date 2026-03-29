@@ -43,7 +43,7 @@ export default function PlayerProfile() {
 
   return (
     <div className="page-player-profile">
-      <BackButton to="/players" label="Players" />
+      <BackButton />
       <Card className="profile-card">
         <div className="profile-header">
           {player.photo_url && (

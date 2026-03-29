@@ -39,7 +39,7 @@ export default function TeamDetail() {
 
   return (
     <div className="page-team-detail">
-      <BackButton to="/teams" label="Teams" />
+      <BackButton />
       <h2 className="page-title">{teamLabel}</h2>
       {team.is_champion_pair && <span className="champion-badge" style={{ marginBottom: 16, display: 'inline-block' }}>DEFENDING CHAMPIONS</span>}
 

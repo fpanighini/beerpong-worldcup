@@ -46,7 +46,7 @@ export default function MatchDetail() {
 
   return (
     <div className="page-match-detail">
-      <BackButton to="/matches" label="Matches" />
+      <BackButton />
       <Card>
         <ScoreDisplay
           team1Name={getTeamLabel(team1)}

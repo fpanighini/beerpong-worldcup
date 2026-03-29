@@ -1,20 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 
-export default function BackButton({ to, label }) {
+export default function BackButton() {
   const navigate = useNavigate();
 
-  const handleClick = () => {
-    if (to) {
-      navigate(to);
-    } else {
-      navigate(-1);
-    }
-  };
-
   return (
-    <button className="back-button" onClick={handleClick}>
+    <button className="back-button" onClick={() => navigate(-1)}>
       <span className="back-arrow">&larr;</span>
-      <span>{label || 'Back'}</span>
+      <span>Back</span>
     </button>
   );
 }
