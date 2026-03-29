@@ -8,8 +8,8 @@ export default function MatchCard({ matchId, match, teams, players }) {
   const team2 = teams?.[match.team2_id];
 
   const getTeamLabel = (team) => {
-    if (!team) return match.label || '?';
-    if (team.name) return team.name;
+    if (!team) return typeof match.label === 'string' ? match.label : '?';
+    if (team.name && typeof team.name === 'string') return team.name;
     const p1 = players?.[team.player1_id]?.nickname || '?';
     const p2 = players?.[team.player2_id]?.nickname || '?';
     return `${p1} & ${p2}`;

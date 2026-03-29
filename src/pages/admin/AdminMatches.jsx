@@ -41,11 +41,11 @@ export default function AdminMatches() {
   const matchList = matches ? Object.entries(matches) : [];
   const selectedMatch = selectedMatchId && matches?.[selectedMatchId];
 
-  const getPlayerName = (id) => players?.[id]?.nickname || players?.[id]?.name || '?';
+  const getPlayerName = (id) => String(players?.[id]?.nickname || players?.[id]?.name || '?');
   const getTeamLabel = (teamId) => {
     const team = teams?.[teamId];
     if (!team) return '?';
-    if (team.name) return team.name;
+    if (team.name && typeof team.name === 'string') return team.name;
     return `${getPlayerName(team.player1_id)} & ${getPlayerName(team.player2_id)}`;
   };
 
@@ -145,26 +145,9 @@ export default function AdminMatches() {
     if (!selectedMatchId) return;
     try {
       await endMatch(selectedMatchId);
-      // Post-match processing (best-effort)
-      try {
-        const finishedMatch = (await get(beerpongRef(`matches/${selectedMatchId}`))).val();
-        if (finishedMatch && teams) {
-          await resolveMatchBets(selectedMatchId, finishedMatch, teams, players);
-          if (elo) {
-            const newElo = updateEloAfterMatch(elo, finishedMatch, teams);
-            await writeEloRatings(newElo);
-          }
-          if (finishedMatch.group_id && groups) {
-            const groupTeamIds = groups[finishedMatch.group_id]?.team_ids || [];
-            await recalculateAndWriteStandings(finishedMatch.group_id, Object.values(matches || {}), groupTeamIds);
-          }
-          await checkAndAwardBadges(selectedMatchId, finishedMatch, teams, config);
-          await updateStreaks(finishedMatch);
-        }
-      } catch {}
       setSelectedMatchId(null);
     } catch {}
-  }, [selectedMatchId, teams, players, elo, groups, matches, config]);
+  }, [selectedMatchId]);
 
   const handleRerack = async (formationKey) => {
     if (!showRerack || !selectedMatchId) return;

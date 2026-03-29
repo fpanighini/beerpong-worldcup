@@ -29,3 +29,7 @@ dist-ssr
 
 # Claude
 .claude/
+
+# Seed script (contains plaintext passwords)
+seed.cjs
+seed.js

@@ -1,5 +1,6 @@
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import ErrorBoundary from './components/ErrorBoundary';
 import AppShell from './components/layout/AppShell';
 import TVLayout from './components/layout/TVLayout';
 import ProtectedRoute from './components/auth/ProtectedRoute';
@@ -27,6 +28,7 @@ import TVDisplay from './pages/tv/TVDisplay';
 
 export default function App() {
   return (
+    <ErrorBoundary>
     <AuthProvider>
       <HashRouter>
         <Routes>
@@ -64,7 +66,7 @@ export default function App() {
               <Route index element={<AdminPlayers />} />
               <Route path="players" element={<AdminPlayers />} />
               <Route path="tournament" element={<AdminTournament />} />
-              <Route path="matches" element={<AdminMatches />} />
+              <Route path="matches" element={<ErrorBoundary><AdminMatches /></ErrorBoundary>} />
               <Route path="betting" element={<AdminBetting />} />
             </Route>
 
@@ -73,5 +75,6 @@ export default function App() {
         </Routes>
       </HashRouter>
     </AuthProvider>
+    </ErrorBoundary>
   );
 }
