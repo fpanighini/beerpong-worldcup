@@ -107,7 +107,7 @@ export default function MatchDetail() {
           return (
             <div key={teamId} style={{ marginBottom: idx === 0 ? 12 : 0 }}>
               <div style={{ fontFamily: 'var(--font-heading)', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, color: headerColor, marginBottom: 6, paddingBottom: 4, borderBottom: '1px solid ' + borderColor }}>
-                {getTeamLabel(team)} {isWinner ? '  W' : isLoser ? '  L' : ''}
+                {getTeamLabel(team)}
               </div>
               <div className="admin-table">
                 {[team.player1_id, team.player2_id].map((pid) => (
