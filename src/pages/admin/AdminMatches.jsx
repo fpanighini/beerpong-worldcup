@@ -38,6 +38,13 @@ export default function AdminMatches() {
 
   if (matchesLoading) return <LoadingSpinner />;
 
+  // Debug: log data shapes to console
+  if (typeof window !== 'undefined' && matches) {
+    console.log('[AdminMatches] matches sample:', Object.entries(matches).slice(0, 1));
+    console.log('[AdminMatches] teams:', teams ? 'loaded' : 'null');
+    console.log('[AdminMatches] players:', players ? 'loaded' : 'null');
+  }
+
   const matchList = matches ? Object.entries(matches) : [];
   const selectedMatch = selectedMatchId && matches?.[selectedMatchId];
 
@@ -77,7 +84,7 @@ export default function AdminMatches() {
       await startMatch(matchId, timerMin);
       setSelectedMatchId(matchId);
     } catch (err) {
-      setError(err.message);
+      setError(String(err?.message || err || 'Unknown error'));
     } finally {
       setBusy(false);
     }
@@ -97,7 +104,7 @@ export default function AdminMatches() {
         await endMatch(selectedMatchId);
       }
     } catch (err) {
-      setError(err.message);
+      setError(String(err?.message || err || 'Unknown error'));
     }
   };
 
@@ -106,7 +113,7 @@ export default function AdminMatches() {
     try {
       await undoLastCup(selectedMatchId);
     } catch (err) {
-      setError(err.message);
+      setError(String(err?.message || err || 'Unknown error'));
     }
   };
 
@@ -137,7 +144,7 @@ export default function AdminMatches() {
       setConfirmEnd(false);
       setSelectedMatchId(null);
     } catch (err) {
-      setError(err.message);
+      setError(String(err?.message || err || 'Unknown error'));
     }
   };
 
@@ -154,7 +161,7 @@ export default function AdminMatches() {
     try {
       await applyRerack(selectedMatchId, showRerack, formationKey);
     } catch (err) {
-      setError(err.message);
+      setError(String(err?.message || err || 'Unknown error'));
     }
   };
 
@@ -169,7 +176,7 @@ export default function AdminMatches() {
       setRetroScore({ team1: 0, team2: 0 });
       setRetroStats({});
     } catch (err) {
-      setError(err.message);
+      setError(String(err?.message || err || 'Unknown error'));
     } finally {
       setBusy(false);
     }
