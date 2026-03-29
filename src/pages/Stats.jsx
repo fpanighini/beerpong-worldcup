@@ -117,12 +117,18 @@ export default function Stats() {
         </div>
         {compare1 && compare2 && compare1 !== compare2 ? (() => {
           const getPlayerStats = (pid) => {
-            let cups = 0, mt = 0;
+            let cups = 0, mt = 0, wins = 0;
+            // Find this player's team
+            const playerTeamId = Object.entries(teams || {}).find(([, t]) => t.player1_id === pid || t.player2_id === pid)?.[0];
             for (const [, m] of Object.entries(matches || {})) {
               if (m.status !== 'finished') continue;
-              if (m.player_stats?.[pid]) { cups += m.player_stats[pid].cups_scored || 0; mt++; }
+              if (m.player_stats?.[pid]) {
+                cups += m.player_stats[pid].cups_scored || 0;
+                mt++;
+                if (m.winner_id === playerTeamId) wins++;
+              }
             }
-            return { cups, matches: mt, avg: mt ? (cups / mt).toFixed(1) : '0.0' };
+            return { cups, matches: mt, avg: mt ? (cups / mt).toFixed(1) : '0.0', wins };
           };
           const s1 = getPlayerStats(compare1);
           const s2 = getPlayerStats(compare2);
@@ -137,6 +143,11 @@ export default function Stats() {
                 <span className="st-team">Cups</span>
                 <span className={`st-num ${s1.cups >= s2.cups ? 'st-pts' : ''}`}>{s1.cups}</span>
                 <span className={`st-num ${s2.cups >= s1.cups ? 'st-pts' : ''}`}>{s2.cups}</span>
+              </div>
+              <div className="standings-row">
+                <span className="st-team">Wins</span>
+                <span className={'st-num' + (s1.wins >= s2.wins ? ' st-pts' : '')}>{s1.wins}</span>
+                <span className={'st-num' + (s2.wins >= s1.wins ? ' st-pts' : '')}>{s2.wins}</span>
               </div>
               <div className="standings-row">
                 <span className="st-team">Matches</span>
