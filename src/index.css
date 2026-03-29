@@ -2290,10 +2290,7 @@ img {
   background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(212, 168, 67, 0.08) 100%);
 }
 
-.match-card.match-semifinal {
-  border-color: var(--gold-dark);
-  border-width: 2px;
-}
+/* no special styling for semifinal cards */
 
 .bracket-final {
   border-color: var(--gold) !important;
@@ -2301,10 +2298,7 @@ img {
   background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(212, 168, 67, 0.08) 100%) !important;
 }
 
-.bracket-semifinal {
-  border-color: var(--gold-dark) !important;
-  border-width: 2px !important;
-}
+/* no special styling for semifinal bracket cards */
 
 /* ---- Extra-small phones (< 480px) ---- */
 @media (max-width: 479px) {

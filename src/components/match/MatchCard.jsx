@@ -16,7 +16,7 @@ export default function MatchCard({ matchId, match, teams, players }) {
   };
 
   const statusClass = `match-status-${match.status}`;
-  const stageClass = match.stage === 'final' ? 'match-final' : match.stage === 'semifinal' ? 'match-semifinal' : '';
+  const stageClass = match.stage === 'final' ? 'match-final' : '';
 
   return (
     <Link to={`/matches/${matchId}`} className="match-card-link">

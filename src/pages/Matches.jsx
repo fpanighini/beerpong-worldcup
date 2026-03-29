@@ -14,14 +14,28 @@ export default function Matches() {
   const { value: teams } = useFirebaseValue('teams');
   const { value: players } = useFirebaseValue('players');
   const [filter, setFilter] = useState('all');
+  const [teamFilter, setTeamFilter] = useState('');
 
   if (loading) return <LoadingSpinner />;
 
   const matchList = matches ? Object.entries(matches) : [];
 
-  const filtered = filter === 'all' ? matchList
+  const getPlayerName = (id) => players?.[id]?.nickname || players?.[id]?.name || '?';
+  const getTeamLabel = (tid) => {
+    const t = teams?.[tid];
+    if (!t) return '?';
+    return t.name || (getPlayerName(t.player1_id) + ' & ' + getPlayerName(t.player2_id));
+  };
+
+  const teamList = teams ? Object.entries(teams) : [];
+
+  let filtered = filter === 'all' ? matchList
     : filter === 'knockout' ? matchList.filter(([, m]) => m.stage !== 'group')
     : matchList.filter(([, m]) => m.stage === filter);
+
+  if (teamFilter) {
+    filtered = filtered.filter(([, m]) => m.team1_id === teamFilter || m.team2_id === teamFilter);
+  }
   const sorted = [...filtered].sort((a, b) => {
     // Live matches first, then by order
     if (a[1].status === 'live' && b[1].status !== 'live') return -1;
@@ -53,6 +67,18 @@ export default function Matches() {
             {s.label}
           </button>
         ))}
+        {teamList.length > 0 ? (
+          <select
+            value={teamFilter}
+            onChange={(e) => setTeamFilter(e.target.value)}
+            style={{ background: 'var(--bg-tertiary)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 'var(--radius)', padding: '8px 12px', color: 'var(--text-primary)', fontSize: 12, fontFamily: 'var(--font-heading)', textTransform: 'uppercase', letterSpacing: 1 }}
+          >
+            <option value="">All Teams</option>
+            {teamList.map(([tid]) => (
+              <option key={tid} value={tid}>{getTeamLabel(tid)}</option>
+            ))}
+          </select>
+        ) : null}
       </div>
 
       {matchList.length === 0 ? (
