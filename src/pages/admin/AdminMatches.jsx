@@ -311,21 +311,25 @@ export default function AdminMatches() {
             </div>
 
             {pendingCup ? (
-              <div className="player-selector">
-                <span style={{ fontSize: 12, color: 'var(--text-muted)', marginRight: 8 }}>Who scored?</span>
-                {getAttackingPlayers(pendingCup.side).map((p) => (
-                  <button key={p.id} onClick={() => handlePlayerSelect(p.id)}>
-                    {String(p.name)}
-                  </button>
-                ))}
-                <button onClick={() => setPendingCup(null)} style={{ color: 'var(--text-muted)' }}>Cancel</button>
+              <div className="player-selector-overlay">
+                <div className="player-selector-prompt">Who scored?</div>
+                <div className="player-selector-buttons">
+                  {getAttackingPlayers(pendingCup.side).map((p) => (
+                    <button key={p.id} className="player-selector-btn" onClick={() => handlePlayerSelect(p.id)}>
+                      {String(p.name)}
+                    </button>
+                  ))}
+                </div>
+                <button className="player-selector-cancel" onClick={() => setPendingCup(null)}>Cancel</button>
               </div>
             ) : null}
 
-            <div className="scoring-footer">
-              <button className="btn btn-secondary" onClick={handleUndo}>Undo</button>
-              <button className="btn btn-danger" onClick={() => setConfirmEnd(true)}>End Match</button>
-            </div>
+            {!pendingCup && (
+              <div className="scoring-footer">
+                <button className="btn btn-secondary" onClick={handleUndo}>Undo</button>
+                <button className="btn btn-danger" onClick={() => setConfirmEnd(true)}>End Match</button>
+              </div>
+            )}
           </div>
         ) : (
           <div>
