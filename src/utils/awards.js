@@ -82,19 +82,14 @@ export async function calculateAwards(matches, players, teams, bettingBalances) 
   const theWall = Object.entries(teamConceded).sort((a, b) => a[1] - b[1])[0];
   const topScoringTeam = Object.entries(teamScored).sort((a, b) => b[1] - a[1])[0];
 
-  // The Underdog: team that won with biggest odds against (placeholder — needs odds data)
-  // For now, skip or use biggest cup difference upset
-  const underdog = null;
-
   const awards = {
-    golden_boot: goldenBoot ? { player_id: goldenBoot[0], cups_scored: goldenBoot[1] } : null,
-    best_bettor: bestBettor ? { player_id: bestBettor[0], final_balance: bestBettor[1]?.balance } : null,
-    clutch_player: clutchPlayer ? { player_id: clutchPlayer[0], knockout_cups: clutchPlayer[1] } : null,
-    mvp: mvp || null,
     champions: champions || null,
-    the_wall: theWall ? { team_id: theWall[0], cups_conceded: theWall[1] } : null,
+    golden_boot: goldenBoot ? { player_id: goldenBoot[0], cups_scored: goldenBoot[1] } : null,
+    mvp: mvp || null,
+    clutch_player: clutchPlayer ? { player_id: clutchPlayer[0], knockout_cups: clutchPlayer[1] } : null,
     top_scoring_team: topScoringTeam ? { team_id: topScoringTeam[0], cups_scored: topScoringTeam[1] } : null,
-    the_underdog: underdog,
+    the_wall: theWall ? { team_id: theWall[0], cups_conceded: theWall[1] } : null,
+    best_bettor: bestBettor ? { player_id: bestBettor[0], final_balance: bestBettor[1]?.balance } : null,
   };
 
   await set(beerpongRef('awards'), awards);

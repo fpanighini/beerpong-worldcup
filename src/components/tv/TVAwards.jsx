@@ -3,20 +3,21 @@ import LoadingSpinner from '../ui/LoadingSpinner';
 
 const AWARD_CONFIG = [
   { key: 'champions', name: 'Champions', type: 'team' },
-  { key: 'golden_boot', name: 'Top Scorer', type: 'player' },
+  { key: 'golden_boot', name: 'Golden Boot', type: 'player' },
+  { key: 'mvp', name: 'MVP', type: 'player' },
+  { key: 'clutch_player', name: 'Clutch Player', type: 'player' },
   { key: 'top_scoring_team', name: 'Top Scoring Team', type: 'team' },
   { key: 'the_wall', name: 'The Wall', type: 'team' },
-  { key: 'clutch_player', name: 'Knockout Star', type: 'player' },
-  { key: 'mvp', name: 'MVP', type: 'player' },
   { key: 'best_bettor', name: 'Best Bettor', type: 'player' },
-  { key: 'the_underdog', name: 'The Underdog', type: 'team' },
 ];
 
 const STAT_LABELS = {
   golden_boot: (a) => a.cups_scored ? a.cups_scored + ' cups scored' : '',
-  clutch_player: (a) => a.knockout_cups ? a.knockout_cups + ' knockout round cups' : '',
+  clutch_player: (a) => a.knockout_cups ? a.knockout_cups + ' knockout cups' : '',
   the_wall: (a) => a.cups_conceded != null ? a.cups_conceded + ' cups conceded' : '',
   top_scoring_team: (a) => a.cups_scored ? a.cups_scored + ' cups scored' : '',
+  mvp: (a) => a.score ? 'Score: ' + a.score.toFixed(1) : '',
+  best_bettor: (a) => a.final_balance ? a.final_balance.toLocaleString() + ' coins' : '',
 };
 
 export default function TVAwards() {

@@ -60,14 +60,13 @@ export default function Stats() {
     .sort((a, b) => b.wins - a.wins || b.scored - a.scored);
 
   const AWARD_LABELS = {
-    golden_boot: 'Top Scorer',
-    best_bettor: 'Best Bettor',
-    clutch_player: 'Knockout Star',
-    mvp: 'MVP',
     champions: 'Champions',
-    the_wall: 'The Wall',
+    golden_boot: 'Golden Boot',
+    mvp: 'MVP',
+    clutch_player: 'Clutch Player',
     top_scoring_team: 'Top Scoring Team',
-    the_underdog: 'The Underdog',
+    the_wall: 'The Wall',
+    best_bettor: 'Best Bettor',
   };
 
   const AWARD_STAT_LABELS = {
@@ -79,8 +78,7 @@ export default function Stats() {
     mvp: (a) => a.score ? 'Score: ' + a.score.toFixed(1) : null,
   };
 
-  // Order: team awards first (champions, top scoring, wall, underdog), then individual (top scorer, knockout star, mvp, bettor)
-  const AWARD_ORDER = ['champions', 'golden_boot', 'top_scoring_team', 'the_wall', 'the_underdog', 'clutch_player', 'mvp', 'best_bettor'];
+  const AWARD_ORDER = ['champions', 'golden_boot', 'mvp', 'clutch_player', 'top_scoring_team', 'the_wall', 'best_bettor'];
 
   return (
     <div className="page-stats">
