@@ -1,29 +1,23 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Outlet, useLocation, Navigate } from 'react-router-dom';
+import { useFirebaseValue } from '../../hooks/useFirebase';
 
 export default function AdminPanel() {
+  const location = useLocation();
+  const { value: config } = useFirebaseValue('config');
+
+  // If at exactly /admin, redirect based on phase
+  if (location.pathname === '/admin' || location.pathname === '/admin/') {
+    const phase = config?.phase || 'setup';
+    if (phase === 'setup') {
+      return <Navigate to="/admin/setup/format" replace />;
+    }
+    return <Navigate to="/admin/live/matches" replace />;
+  }
+
   return (
     <div className="page-admin">
       <h2 className="page-title">ADMIN PANEL</h2>
-      <nav className="admin-nav">
-        <NavLink to="/admin/players" className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}>
-          Players
-        </NavLink>
-        <NavLink to="/admin/tournament" className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}>
-          Tournament
-        </NavLink>
-        <NavLink to="/admin/matches" className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}>
-          Matches
-        </NavLink>
-        <NavLink to="/admin/betting" className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}>
-          Betting
-        </NavLink>
-        <NavLink to="/admin/errors" className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}>
-          Errors
-        </NavLink>
-      </nav>
-      <div className="admin-content">
-        <Outlet />
-      </div>
+      <Outlet />
     </div>
   );
 }

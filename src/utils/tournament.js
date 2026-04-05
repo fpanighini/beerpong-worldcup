@@ -415,3 +415,257 @@ export function areAllGroupMatchesFinished(allMatches) {
   const groupMatches = Object.values(allMatches || {}).filter((m) => m.stage === 'group');
   return groupMatches.length > 0 && groupMatches.every((m) => m.status === 'finished');
 }
+
+/**
+ * Check if all round-robin matches are finished.
+ */
+export function areAllRoundRobinMatchesFinished(allMatches) {
+  const rrMatches = Object.values(allMatches || {}).filter((m) => m.stage === 'round_robin');
+  return rrMatches.length > 0 && rrMatches.every((m) => m.status === 'finished');
+}
+
+/**
+ * Generate round-robin fixtures for all teams (no groups).
+ * Reuses the same round-robin algorithm as generateGroupFixtures.
+ * @param {string[]} teamIds - All team IDs
+ * @param {number} startOrder - Starting match order number
+ * @returns {Array<object>} Match objects
+ */
+export function generateRoundRobinFixtures(teamIds, startOrder = 1) {
+  if (teamIds.length < 2) return [];
+
+  const matches = [];
+  const n = teamIds.length;
+  const fixed = teamIds[0];
+  const rotating = teamIds.slice(1);
+
+  for (let round = 0; round < n - 1; round++) {
+    const roundMatches = [];
+    roundMatches.push([fixed, rotating[0]]);
+
+    for (let i = 1; i <= Math.floor((n - 1) / 2); i++) {
+      const home = rotating[i];
+      const away = rotating[n - 1 - i - (n % 2 === 0 ? 0 : 1)];
+      if (home && away) {
+        roundMatches.push([home, away]);
+      }
+    }
+
+    for (const [team1, team2] of roundMatches) {
+      matches.push({
+        team1_id: team1,
+        team2_id: team2,
+        stage: 'round_robin',
+        group_id: null,
+        round: round + 1,
+        order: startOrder + matches.length,
+        status: 'upcoming',
+        score: { team1: 0, team2: 0 },
+      });
+    }
+
+    rotating.unshift(rotating.pop());
+  }
+
+  return matches;
+}
+
+/**
+ * Generate a single-elimination bracket with teams pre-populated.
+ * Standard seeding: 1v(N), 4v(N-3), 2v(N-1), 3v(N-2) etc.
+ * @param {string[]} teamIds - Ordered team IDs (index 0 = seed 1)
+ * @param {number} startOrder - Starting match order
+ * @returns {Array<object>} Match objects
+ */
+export function generateSingleEliminationBracket(teamIds, startOrder = 1) {
+  const n = teamIds.length;
+  if (n < 2) return [];
+
+  const matches = [];
+  let order = startOrder;
+
+  if (n <= 4) {
+    // 2-4 teams: semis + 3rd place + final
+    // Pad to 4 with byes if needed
+    const seeds = [...teamIds];
+    while (seeds.length < 4) seeds.push(null);
+
+    // Semi 1: seed 1 vs seed 4, Semi 2: seed 2 vs seed 3
+    const semi1 = {
+      stage: 'semifinal',
+      label: 'Semi 1',
+      team1_id: seeds[0],
+      team2_id: seeds[3],
+      team1_source: 'seed_1',
+      team2_source: 'seed_4',
+      order: order++,
+      status: 'upcoming',
+      score: { team1: 0, team2: 0 },
+    };
+    const semi2 = {
+      stage: 'semifinal',
+      label: 'Semi 2',
+      team1_id: seeds[1],
+      team2_id: seeds[2],
+      team1_source: 'seed_2',
+      team2_source: 'seed_3',
+      order: order++,
+      status: 'upcoming',
+      score: { team1: 0, team2: 0 },
+    };
+    matches.push(semi1, semi2);
+    matches.push({
+      stage: 'third_place',
+      label: '3rd Place Match',
+      team1_id: null,
+      team2_id: null,
+      team1_source: 'semi1_loser',
+      team2_source: 'semi2_loser',
+      order: order++,
+      status: 'upcoming',
+      score: { team1: 0, team2: 0 },
+    });
+    matches.push({
+      stage: 'final',
+      label: 'Final',
+      team1_id: null,
+      team2_id: null,
+      team1_source: 'semi1_winner',
+      team2_source: 'semi2_winner',
+      order: order++,
+      status: 'upcoming',
+      score: { team1: 0, team2: 0 },
+    });
+  } else {
+    // 5-8 teams: quarters + semis + 3rd place + final
+    const seeds = [...teamIds];
+    while (seeds.length < 8) seeds.push(null);
+
+    // Standard 8-seed bracket: 1v8, 4v5, 2v7, 3v6
+    const qPairs = [
+      [seeds[0], seeds[7], 'seed_1', 'seed_8'],
+      [seeds[3], seeds[4], 'seed_4', 'seed_5'],
+      [seeds[1], seeds[6], 'seed_2', 'seed_7'],
+      [seeds[2], seeds[5], 'seed_3', 'seed_6'],
+    ];
+
+    for (let i = 0; i < qPairs.length; i++) {
+      const [t1, t2, s1, s2] = qPairs[i];
+      matches.push({
+        stage: 'quarterfinal',
+        label: 'QF ' + (i + 1),
+        team1_id: t1,
+        team2_id: t2,
+        team1_source: s1,
+        team2_source: s2,
+        order: order++,
+        status: 'upcoming',
+        score: { team1: 0, team2: 0 },
+      });
+    }
+
+    // Semis: QF1 winner vs QF2 winner, QF3 winner vs QF4 winner
+    matches.push({
+      stage: 'semifinal',
+      label: 'Semi 1',
+      team1_id: null,
+      team2_id: null,
+      team1_source: 'qf1_winner',
+      team2_source: 'qf2_winner',
+      order: order++,
+      status: 'upcoming',
+      score: { team1: 0, team2: 0 },
+    });
+    matches.push({
+      stage: 'semifinal',
+      label: 'Semi 2',
+      team1_id: null,
+      team2_id: null,
+      team1_source: 'qf3_winner',
+      team2_source: 'qf4_winner',
+      order: order++,
+      status: 'upcoming',
+      score: { team1: 0, team2: 0 },
+    });
+    matches.push({
+      stage: 'third_place',
+      label: '3rd Place Match',
+      team1_id: null,
+      team2_id: null,
+      team1_source: 'semi1_loser',
+      team2_source: 'semi2_loser',
+      order: order++,
+      status: 'upcoming',
+      score: { team1: 0, team2: 0 },
+    });
+    matches.push({
+      stage: 'final',
+      label: 'Final',
+      team1_id: null,
+      team2_id: null,
+      team1_source: 'semi1_winner',
+      team2_source: 'semi2_winner',
+      order: order++,
+      status: 'upcoming',
+      score: { team1: 0, team2: 0 },
+    });
+  }
+
+  return matches;
+}
+
+/**
+ * After quarterfinals finish, populate semifinal fixtures with winners.
+ */
+export async function populateKnockoutFromQuarters(allMatches) {
+  const matchEntries = Object.entries(allMatches || {});
+  const quarters = matchEntries
+    .filter(([, m]) => m.stage === 'quarterfinal' && m.status === 'finished')
+    .sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+
+  if (quarters.length < 4) return; // All 4 quarterfinals must be finished
+
+  const qfWinners = quarters.map(([, m]) => m.winner_id);
+
+  const updates = {};
+  const semis = matchEntries
+    .filter(([, m]) => m.stage === 'semifinal')
+    .sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+
+  if (semis.length >= 2) {
+    // Semi 1: QF1 winner vs QF2 winner
+    updates[`matches/${semis[0][0]}/team1_id`] = qfWinners[0];
+    updates[`matches/${semis[0][0]}/team2_id`] = qfWinners[1];
+    // Semi 2: QF3 winner vs QF4 winner
+    updates[`matches/${semis[1][0]}/team1_id`] = qfWinners[2];
+    updates[`matches/${semis[1][0]}/team2_id`] = qfWinners[3];
+  }
+
+  if (Object.keys(updates).length > 0) {
+    await update(beerpongRef(''), updates);
+  }
+}
+
+/**
+ * Check if all quarterfinal matches are finished.
+ */
+export function areAllQuarterfinalsFinished(allMatches) {
+  const qfMatches = Object.values(allMatches || {}).filter((m) => m.stage === 'quarterfinal');
+  return qfMatches.length > 0 && qfMatches.every((m) => m.status === 'finished');
+}
+
+/**
+ * Recalculate and write standings for round-robin format (single standings table).
+ */
+export async function recalculateAndWriteRoundRobinStandings(allMatches, teamIds) {
+  const rrMatches = Object.values(allMatches || {}).filter(
+    (m) => m.stage === 'round_robin' && m.status === 'finished'
+  );
+  const standings = calculateStandings(rrMatches, teamIds);
+  const standingsObj = {};
+  for (const s of standings) {
+    standingsObj[s.teamId] = s;
+  }
+  await set(beerpongRef('standings/overall'), standingsObj);
+  return standings;
+}

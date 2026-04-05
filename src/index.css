@@ -1167,6 +1167,15 @@ img {
   border-color: rgba(56, 161, 105, 0.3);
 }
 
+.wizard-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
 .draw-result {
   display: grid;
   grid-template-columns: 1fr;
@@ -2058,6 +2067,13 @@ img {
   flex-direction: column;
 }
 
+.bracket-quarters {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 12px;
+}
+
 .bracket-semis {
   display: flex;
   flex-direction: column;
@@ -2073,9 +2089,16 @@ img {
 }
 
 @media (min-width: 768px) {
+  .bracket-quarters {
+    padding-right: 16px;
+    border-right: 2px solid var(--gold-dark);
+  }
   .bracket-semis {
     padding-right: 16px;
     border-right: 2px solid var(--gold-dark);
+  }
+  .bracket-quarters + .bracket-semis {
+    padding-left: 16px;
   }
   .bracket-finals {
     padding-left: 16px;

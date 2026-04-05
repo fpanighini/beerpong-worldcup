@@ -1,4 +1,4 @@
-import { HashRouter, Routes, Route } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import AppShell from './components/layout/AppShell';
@@ -22,10 +22,21 @@ import NotFound from './pages/NotFound';
 
 import AdminPanel from './pages/admin/AdminPanel';
 import AdminPlayers from './pages/admin/AdminPlayers';
-import AdminTournament from './pages/admin/AdminTournament';
 import AdminMatches from './pages/admin/AdminMatches';
-import AdminBetting from './pages/admin/AdminBetting';
 import AdminErrors from './pages/admin/AdminErrors';
+
+// Setup wizard steps
+import SetupWizard from './pages/admin/setup/SetupWizard';
+import StepFormat from './pages/admin/setup/StepFormat';
+import StepPlayers from './pages/admin/setup/StepPlayers';
+import StepTeams from './pages/admin/setup/StepTeams';
+import StepFixtures from './pages/admin/setup/StepFixtures';
+import StepBetting from './pages/admin/setup/StepBetting';
+
+// Live tournament views
+import LiveShell from './pages/admin/live/LiveShell';
+import TVController from './pages/admin/live/TVController';
+import TournamentProgress from './pages/admin/live/TournamentProgress';
 
 import TVDisplay from './pages/tv/TVDisplay';
 
@@ -76,12 +87,25 @@ export default function App() {
                 <AdminPanel />
               </ProtectedRoute>
             }>
-              <Route index element={<AdminPlayers />} />
-              <Route path="players" element={<AdminPlayers />} />
-              <Route path="tournament" element={<AdminTournament />} />
-              <Route path="matches" element={<ErrorBoundary><AdminMatches /></ErrorBoundary>} />
-              <Route path="betting" element={<AdminBetting />} />
-              <Route path="errors" element={<AdminErrors />} />
+              {/* Setup wizard */}
+              <Route path="setup" element={<SetupWizard />}>
+                <Route index element={<Navigate to="format" replace />} />
+                <Route path="format" element={<StepFormat />} />
+                <Route path="players" element={<StepPlayers />} />
+                <Route path="teams" element={<StepTeams />} />
+                <Route path="fixtures" element={<StepFixtures />} />
+                <Route path="betting" element={<StepBetting />} />
+              </Route>
+
+              {/* Live tournament */}
+              <Route path="live" element={<LiveShell />}>
+                <Route index element={<Navigate to="matches" replace />} />
+                <Route path="matches" element={<ErrorBoundary><AdminMatches /></ErrorBoundary>} />
+                <Route path="tv" element={<TVController />} />
+                <Route path="progress" element={<TournamentProgress />} />
+                <Route path="players" element={<AdminPlayers />} />
+                <Route path="errors" element={<AdminErrors />} />
+              </Route>
             </Route>
 
             <Route path="*" element={<NotFound />} />

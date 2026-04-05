@@ -6,7 +6,11 @@ import { startMatch, sinkCup, undoLastCup, endMatch, pauseTimer, resumeTimer, re
 import { countRemaining } from '../../utils/cupLayout';
 import { lockMatchBetting, lockPreTournament, resolveMatchBets, writeOdds, writeEloRatings } from '../../utils/bettingEngine';
 import { generateMatchOdds, getTeamElo, updateEloAfterMatch } from '../../utils/oddsEngine';
-import { recalculateAndWriteStandings, populateKnockoutTeams, populateKnockoutFromSemis, areAllGroupMatchesFinished } from '../../utils/tournament';
+import {
+  recalculateAndWriteStandings, recalculateAndWriteRoundRobinStandings,
+  populateKnockoutTeams, populateKnockoutFromSemis, populateKnockoutFromQuarters,
+  areAllGroupMatchesFinished, areAllQuarterfinalsFinished,
+} from '../../utils/tournament';
 import { checkAndAwardBadges, updateStreaks } from '../../utils/badges';
 import CupLayout from '../../components/match/CupLayout';
 import MatchTimer from '../../components/match/MatchTimer';
@@ -135,18 +139,21 @@ export default function AdminMatches() {
   const postMatchProcessing = postMatchRef.current = async (matchId) => {
     try {
       // Read fresh data from Firebase (not stale React state)
-      const [matchSnap, allMatchesSnap, groupsSnap, teamsSnap, eloSnap] = await Promise.all([
+      const [matchSnap, allMatchesSnap, groupsSnap, teamsSnap, eloSnap, configSnap] = await Promise.all([
         get(beerpongRef('matches/' + matchId)),
         get(beerpongRef('matches')),
         get(beerpongRef('groups')),
         get(beerpongRef('teams')),
         get(beerpongRef('elo')),
+        get(beerpongRef('config')),
       ]);
       const finishedMatch = matchSnap.val();
       const allMatchesObj = allMatchesSnap.val() || {};
       const freshGroups = groupsSnap.val();
       const freshTeams = teamsSnap.val();
       const freshElo = eloSnap.val();
+      const freshConfig = configSnap.val();
+      const format = freshConfig?.format || 'groups_knockout';
 
       if (!finishedMatch || !freshTeams) return;
 
@@ -159,7 +166,7 @@ export default function AdminMatches() {
         await writeEloRatings(newElo).catch(e => console.warn('Elo update error:', e));
       }
 
-      // Recalculate standings
+      // Recalculate standings for group matches
       if (finishedMatch.group_id && freshGroups) {
         const groupTeamIds = freshGroups[finishedMatch.group_id]?.team_ids || [];
         const allMatchesArr = Object.values(allMatchesObj);
@@ -175,6 +182,19 @@ export default function AdminMatches() {
               .catch(e => console.warn('Knockout population error:', e));
           }
         }
+      }
+
+      // Recalculate standings for round-robin matches
+      if (finishedMatch.stage === 'round_robin') {
+        const allTeamIds = Object.keys(freshTeams);
+        await recalculateAndWriteRoundRobinStandings(allMatchesObj, allTeamIds)
+          .catch(e => console.warn('RR standings error:', e));
+      }
+
+      // Auto-populate semis after quarterfinals
+      if (finishedMatch.stage === 'quarterfinal' && areAllQuarterfinalsFinished(allMatchesObj)) {
+        await populateKnockoutFromQuarters(allMatchesObj)
+          .catch(e => console.warn('QF→Semi population error:', e));
       }
 
       // Auto-populate final/3rd after semifinals
