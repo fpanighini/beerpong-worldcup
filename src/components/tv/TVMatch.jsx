@@ -127,10 +127,10 @@ export default function TVMatch({ matchId }) {
 
       <div style={styles.cupsRow}>
         <div style={styles.cupSection}>
-          <CupLayout cups={match.cups?.team1 || {}} flipped={false} />
+          <CupLayout cups={match.cups?.team1 || {}} flipped={false} formation={match.rerack?.team1?.formation || null} cupMap={match.rerack?.team1?.cupMap || null} />
         </div>
         <div style={styles.cupSection}>
-          <CupLayout cups={match.cups?.team2 || {}} flipped={true} />
+          <CupLayout cups={match.cups?.team2 || {}} flipped={true} formation={match.rerack?.team2?.formation || null} cupMap={match.rerack?.team2?.cupMap || null} />
         </div>
       </div>
 

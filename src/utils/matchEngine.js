@@ -118,9 +118,23 @@ export async function undoLastCup(matchId) {
  * Apply a re-rack formation.
  */
 export async function applyRerack(matchId, side, formationKey) {
+  // Read current cups to snapshot which cup indices map to which formation slot
+  const cupsSnap = await get(beerpongRef(`matches/${matchId}/cups/${side}`));
+  const cups = cupsSnap.val() || {};
+  const unsunkIndices = Object.entries(cups)
+    .filter(([, c]) => !c?.sunk)
+    .map(([i]) => Number(i));
+
+  // cupMap: { formationSlot: cupIndex } — locks each cup to its position
+  const cupMap = {};
+  unsunkIndices.forEach((cupIdx, slot) => {
+    cupMap[slot] = cupIdx;
+  });
+
   const updates = {
     [`matches/${matchId}/rerack/${side}`]: {
       formation: formationKey,
+      cupMap,
       applied_at: Date.now(),
     },
   };

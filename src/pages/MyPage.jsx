@@ -64,6 +64,9 @@ export default function MyPage() {
                 Team: {myTeamData.name || (getPlayerName(playerId) + ' & ' + getPlayerName(partnerId))}
               </Link>
             ) : null}
+            <Link to="/profile/setup" className="btn btn-secondary btn-small" style={{ marginTop: 8 }}>
+              Edit Profile
+            </Link>
           </div>
         </div>
       </Card>

@@ -50,7 +50,24 @@ export default function PlayerProfile() {
             <img src={player.photo_url} alt={player.nickname} className="profile-photo" />
           )}
           <div className="profile-info">
-            <h2>{player.nickname || player.name}</h2>
+            <h2>
+              {player.nickname || player.name}
+              {player.is_new && (
+                <span style={{
+                  display: 'inline-block',
+                  background: 'var(--gold)',
+                  color: 'var(--bg-primary)',
+                  fontSize: 10,
+                  fontWeight: 700,
+                  padding: '2px 6px',
+                  borderRadius: 3,
+                  textTransform: 'uppercase',
+                  letterSpacing: 1,
+                  marginLeft: 8,
+                  verticalAlign: 'middle',
+                }}>ROOKIE</span>
+              )}
+            </h2>
             <p className="profile-name">{player.name}</p>
             {playerTeam && (
               <Link to={`/teams/${teamId}`} style={{ fontSize: 13, color: 'var(--text-accent)' }}>

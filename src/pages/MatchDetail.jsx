@@ -79,11 +79,11 @@ export default function MatchDetail() {
           <div className="scoring-table">
             <div className="scoring-side">
               <span className="scoring-side-label">{getTeamLabel(team1)}</span>
-              <CupLayout cups={match.cups?.team1} flipped />
+              <CupLayout cups={match.cups?.team1} flipped formation={match.rerack?.team1?.formation || null} cupMap={match.rerack?.team1?.cupMap || null} />
             </div>
             <div className="scoring-side">
               <span className="scoring-side-label">{getTeamLabel(team2)}</span>
-              <CupLayout cups={match.cups?.team2} />
+              <CupLayout cups={match.cups?.team2} formation={match.rerack?.team2?.formation || null} cupMap={match.rerack?.team2?.cupMap || null} />
             </div>
           </div>
         </Card>

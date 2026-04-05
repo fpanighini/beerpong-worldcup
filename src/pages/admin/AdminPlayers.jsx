@@ -19,6 +19,7 @@ const EMPTY_FORM = {
   photo_url: '',
   video_url: '',
   is_admin: false,
+  is_new: false,
 };
 
 export default function AdminPlayers() {
@@ -53,6 +54,7 @@ export default function AdminPlayers() {
       photo_url: player.photo_url || '',
       video_url: player.video_url || '',
       is_admin: player.is_admin || false,
+      is_new: player.is_new || false,
     });
     setEditingId(id);
     setShowForm(true);
@@ -99,6 +101,7 @@ export default function AdminPlayers() {
         photo_url: form.photo_url || null,
         video_url: form.video_url || null,
         is_admin: form.is_admin,
+        is_new: form.is_new,
       };
 
       if (form.pin) {
@@ -154,6 +157,7 @@ export default function AdminPlayers() {
                 <span className="admin-table-detail">
                   @{player.username} &middot; {player.dominant_hand} hand
                   {player.is_admin && <span className="admin-badge">ADMIN</span>}
+                  {player.is_new && <span className="admin-badge" style={{ background: 'var(--green, #4caf50)', color: '#fff' }}>NEW</span>}
                 </span>
                 {allBadges?.[id] && (
                   <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
@@ -240,6 +244,12 @@ export default function AdminPlayers() {
               <label>
                 <input type="checkbox" name="is_admin" checked={form.is_admin} onChange={handleChange} />
                 Admin access
+              </label>
+            </div>
+            <div className="form-group form-checkbox">
+              <label>
+                <input type="checkbox" name="is_new" checked={form.is_new} onChange={handleChange} />
+                New to tournament
               </label>
             </div>
             {error && <p className="form-error">{error}</p>}

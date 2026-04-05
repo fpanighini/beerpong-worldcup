@@ -1312,7 +1312,7 @@ img {
 }
 
 .cup-layout-flipped {
-  flex-direction: column-reverse;
+  /* Rows are already reversed in JS — no CSS reverse needed */
 }
 
 .cup-row {

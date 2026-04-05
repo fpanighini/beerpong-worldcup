@@ -287,6 +287,7 @@ export default function AdminMatches() {
                   flipped={true}
                   activeCup={pendingCup?.side === 'team1' ? pendingCup.cupIndex : null}
                   formation={selectedMatch.rerack?.team1?.formation || null}
+                  cupMap={selectedMatch.rerack?.team1?.cupMap || null}
                 />
                 <button className="btn btn-small btn-secondary" onClick={() => setShowRerack('team1')}>
                   {'Re-rack (' + countRemaining(selectedMatch.cups?.team1) + ' left)'}
@@ -301,6 +302,7 @@ export default function AdminMatches() {
                   interactive={true}
                   activeCup={pendingCup?.side === 'team2' ? pendingCup.cupIndex : null}
                   formation={selectedMatch.rerack?.team2?.formation || null}
+                  cupMap={selectedMatch.rerack?.team2?.cupMap || null}
                 />
                 <button className="btn btn-small btn-secondary" onClick={() => setShowRerack('team2')}>
                   {'Re-rack (' + countRemaining(selectedMatch.cups?.team2) + ' left)'}

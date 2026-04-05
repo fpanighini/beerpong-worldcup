@@ -17,6 +17,7 @@ import Betting from './pages/Betting';
 import Stats from './pages/Stats';
 import Gallery from './pages/Gallery';
 import MyPage from './pages/MyPage';
+import ProfileSetup from './pages/ProfileSetup';
 import NotFound from './pages/NotFound';
 
 import AdminPanel from './pages/admin/AdminPanel';
@@ -55,6 +56,11 @@ export default function App() {
             <Route path="/me" element={
               <ProtectedRoute requiredRole="participant">
                 <MyPage />
+              </ProtectedRoute>
+            } />
+            <Route path="/profile/setup" element={
+              <ProtectedRoute requiredRole="participant">
+                <ProfileSetup />
               </ProtectedRoute>
             } />
             <Route path="/betting" element={
