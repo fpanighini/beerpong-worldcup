@@ -176,7 +176,7 @@ export default function Betting() {
                   </div>
                 </div>
               )}
-              {odds.pre_tournament.group_winner && Object.entries(odds.pre_tournament.group_winner).map(([gid, groupOdds]) => (
+              {(config?.format || 'groups_knockout') === 'groups_knockout' && odds.pre_tournament.group_winner && Object.entries(odds.pre_tournament.group_winner).map(([gid, groupOdds]) => (
                 <div key={gid} className="betting-market">
                   <div className="betting-market-title">{gid === 'groupA' ? 'Group A' : 'Group B'} Winner</div>
                   <div className="betting-selections">

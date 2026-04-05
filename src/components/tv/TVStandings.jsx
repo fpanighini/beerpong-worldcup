@@ -69,13 +69,57 @@ const styles = {
   pts: { width: 50, textAlign: 'center', fontWeight: 700, color: '#d4af37' },
 };
 
+function StandingsTable({ title, standingsData, teamIds, getTeamLabel, showQualifying }) {
+  const standingsArr = (standingsData ? Object.values(standingsData) : (teamIds || []).map(tid => ({ teamId: tid })))
+    .sort((a, b) => {
+      if ((b.points || 0) !== (a.points || 0)) return (b.points || 0) - (a.points || 0);
+      if ((b.cup_diff || 0) !== (a.cup_diff || 0)) return (b.cup_diff || 0) - (a.cup_diff || 0);
+      return (b.cups_for || 0) - (a.cups_for || 0);
+    });
+
+  return (
+    <div style={styles.groupCard}>
+      <div style={styles.groupName}>{title}</div>
+      <div style={styles.headerRow}>
+        <span style={styles.pos}>#</span>
+        <span style={styles.team}>Team</span>
+        <span style={styles.num}>P</span>
+        <span style={styles.num}>W</span>
+        <span style={styles.num}>D</span>
+        <span style={styles.num}>L</span>
+        <span style={styles.num}>GF</span>
+        <span style={styles.num}>GA</span>
+        <span style={styles.num}>GD</span>
+        <span style={styles.pts}>Pts</span>
+      </div>
+      {standingsArr.map((s, i) => (
+        <div key={s.teamId} style={{ ...styles.row, ...(showQualifying && i < 2 ? styles.qualifying : {}) }}>
+          <span style={styles.pos}>{i + 1}</span>
+          <span style={styles.team}>{getTeamLabel(s.teamId)}</span>
+          <span style={styles.num}>{s.played || 0}</span>
+          <span style={styles.num}>{s.won || 0}</span>
+          <span style={styles.num}>{s.drawn || 0}</span>
+          <span style={styles.num}>{s.lost || 0}</span>
+          <span style={styles.num}>{s.cups_for || 0}</span>
+          <span style={styles.num}>{s.cups_against || 0}</span>
+          <span style={styles.num}>{(s.cup_diff || 0) > 0 ? `+${s.cup_diff}` : s.cup_diff || 0}</span>
+          <span style={styles.pts}>{s.points || 0}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function TVStandings() {
   const { value: standings, loading: l1 } = useFirebaseValue('standings');
   const { value: groups, loading: l2 } = useFirebaseValue('groups');
   const { value: teams, loading: l3 } = useFirebaseValue('teams');
   const { value: players, loading: l4 } = useFirebaseValue('players');
+  const { value: config, loading: l5 } = useFirebaseValue('config');
 
-  if (l1 || l2 || l3 || l4) return <LoadingSpinner />;
+  if (l1 || l2 || l3 || l4 || l5) return <LoadingSpinner />;
+
+  const format = config?.format || 'groups_knockout';
 
   const getTeamLabel = (teamId) => {
     const team = teams?.[teamId];
@@ -86,53 +130,42 @@ export default function TVStandings() {
     return `${p1} & ${p2}`;
   };
 
+  // Round robin: single standings table
+  if (format === 'round_robin') {
+    const allTeamIds = teams ? Object.keys(teams) : [];
+    return (
+      <div style={styles.container}>
+        <div style={styles.title}>Standings</div>
+        <div style={styles.groupsRow}>
+          <StandingsTable
+            title="Round Robin"
+            standingsData={standings?.overall}
+            teamIds={allTeamIds}
+            getTeamLabel={getTeamLabel}
+            showQualifying={false}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Groups (default)
   const groupEntries = groups ? Object.entries(groups) : [];
 
   return (
     <div style={styles.container}>
       <div style={styles.title}>Group Standings</div>
       <div style={styles.groupsRow}>
-        {groupEntries.map(([groupId, group]) => {
-          const groupStandingsData = standings?.[groupId];
-          const groupStandings = (groupStandingsData ? Object.values(groupStandingsData) : (group.team_ids || []).map(tid => ({ teamId: tid })))
-            .sort((a, b) => {
-              if ((b.points || 0) !== (a.points || 0)) return (b.points || 0) - (a.points || 0);
-              if ((b.cup_diff || 0) !== (a.cup_diff || 0)) return (b.cup_diff || 0) - (a.cup_diff || 0);
-              return (b.cups_for || 0) - (a.cups_for || 0);
-            });
-
-          return (
-            <div key={groupId} style={styles.groupCard}>
-              <div style={styles.groupName}>{group.name || groupId}</div>
-              <div style={styles.headerRow}>
-                <span style={styles.pos}>#</span>
-                <span style={styles.team}>Team</span>
-                <span style={styles.num}>P</span>
-                <span style={styles.num}>W</span>
-                <span style={styles.num}>D</span>
-                <span style={styles.num}>L</span>
-                <span style={styles.num}>GF</span>
-                <span style={styles.num}>GA</span>
-                <span style={styles.num}>GD</span>
-                <span style={styles.pts}>Pts</span>
-              </div>
-              {groupStandings.map((s, i) => (
-                <div key={s.teamId} style={{ ...styles.row, ...(i < 2 ? styles.qualifying : {}) }}>
-                  <span style={styles.pos}>{i + 1}</span>
-                  <span style={styles.team}>{getTeamLabel(s.teamId)}</span>
-                  <span style={styles.num}>{s.played || 0}</span>
-                  <span style={styles.num}>{s.won || 0}</span>
-                  <span style={styles.num}>{s.drawn || 0}</span>
-                  <span style={styles.num}>{s.lost || 0}</span>
-                  <span style={styles.num}>{s.cups_for || 0}</span>
-                  <span style={styles.num}>{s.cups_against || 0}</span>
-                  <span style={styles.num}>{(s.cup_diff || 0) > 0 ? `+${s.cup_diff}` : s.cup_diff || 0}</span>
-                  <span style={styles.pts}>{s.points || 0}</span>
-                </div>
-              ))}
-            </div>
-          );
-        })}
+        {groupEntries.map(([groupId, group]) => (
+          <StandingsTable
+            key={groupId}
+            title={group.name || groupId}
+            standingsData={standings?.[groupId]}
+            teamIds={group.team_ids}
+            getTeamLabel={getTeamLabel}
+            showQualifying={true}
+          />
+        ))}
       </div>
     </div>
   );

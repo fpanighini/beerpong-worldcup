@@ -86,14 +86,16 @@ export default function AdminMatches() {
     setBusy(true);
     try {
       const match = matches[matchId];
-      const timerMin = match.stage === 'group' ? (config?.timer_default_minutes || 20) : null;
+      const hasTimer = match.stage === 'group' || match.stage === 'round_robin';
+      const timerMin = hasTimer ? (config?.timer_default_minutes || 20) : null;
       try {
         const t1 = teams?.[match.team1_id];
         const t2 = teams?.[match.team2_id];
         if (t1 && t2 && elo) {
           const t1Elo = getTeamElo(elo[t1.player1_id] || 1000, elo[t1.player2_id] || 1000);
           const t2Elo = getTeamElo(elo[t2.player1_id] || 1000, elo[t2.player2_id] || 1000);
-          const mOdds = generateMatchOdds(t1Elo, t2Elo, match.stage === 'group',
+          const drawsPossible = match.stage === 'group' || match.stage === 'round_robin';
+          const mOdds = generateMatchOdds(t1Elo, t2Elo, drawsPossible,
             [t1.player1_id, t1.player2_id], [t2.player1_id, t2.player2_id], elo);
           await writeOdds('match/' + matchId, mOdds);
         }

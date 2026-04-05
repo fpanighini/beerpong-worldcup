@@ -477,6 +477,24 @@ export function generateRoundRobinFixtures(teamIds, startOrder = 1) {
  * @param {number} startOrder - Starting match order
  * @returns {Array<object>} Match objects
  */
+// Helper: create a match, auto-resolving byes (one team is null → other team wins)
+function makeBracketMatch(stage, label, team1_id, team2_id, source1, source2, order) {
+  const isBye = (team1_id && !team2_id) || (!team1_id && team2_id);
+  return {
+    stage,
+    label,
+    team1_id,
+    team2_id,
+    team1_source: source1,
+    team2_source: source2,
+    order,
+    status: isBye ? 'finished' : 'upcoming',
+    score: { team1: 0, team2: 0 },
+    winner_id: isBye ? (team1_id || team2_id) : null,
+    ...(isBye ? { is_bye: true } : {}),
+  };
+}
+
 export function generateSingleEliminationBracket(teamIds, startOrder = 1) {
   const n = teamIds.length;
   if (n < 2) return [];
@@ -486,56 +504,15 @@ export function generateSingleEliminationBracket(teamIds, startOrder = 1) {
 
   if (n <= 4) {
     // 2-4 teams: semis + 3rd place + final
-    // Pad to 4 with byes if needed
     const seeds = [...teamIds];
     while (seeds.length < 4) seeds.push(null);
 
     // Semi 1: seed 1 vs seed 4, Semi 2: seed 2 vs seed 3
-    const semi1 = {
-      stage: 'semifinal',
-      label: 'Semi 1',
-      team1_id: seeds[0],
-      team2_id: seeds[3],
-      team1_source: 'seed_1',
-      team2_source: 'seed_4',
-      order: order++,
-      status: 'upcoming',
-      score: { team1: 0, team2: 0 },
-    };
-    const semi2 = {
-      stage: 'semifinal',
-      label: 'Semi 2',
-      team1_id: seeds[1],
-      team2_id: seeds[2],
-      team1_source: 'seed_2',
-      team2_source: 'seed_3',
-      order: order++,
-      status: 'upcoming',
-      score: { team1: 0, team2: 0 },
-    };
+    const semi1 = makeBracketMatch('semifinal', 'Semi 1', seeds[0], seeds[3], 'seed_1', 'seed_4', order++);
+    const semi2 = makeBracketMatch('semifinal', 'Semi 2', seeds[1], seeds[2], 'seed_2', 'seed_3', order++);
     matches.push(semi1, semi2);
-    matches.push({
-      stage: 'third_place',
-      label: '3rd Place Match',
-      team1_id: null,
-      team2_id: null,
-      team1_source: 'semi1_loser',
-      team2_source: 'semi2_loser',
-      order: order++,
-      status: 'upcoming',
-      score: { team1: 0, team2: 0 },
-    });
-    matches.push({
-      stage: 'final',
-      label: 'Final',
-      team1_id: null,
-      team2_id: null,
-      team1_source: 'semi1_winner',
-      team2_source: 'semi2_winner',
-      order: order++,
-      status: 'upcoming',
-      score: { team1: 0, team2: 0 },
-    });
+    matches.push(makeBracketMatch('third_place', '3rd Place Match', null, null, 'semi1_loser', 'semi2_loser', order++));
+    matches.push(makeBracketMatch('final', 'Final', null, null, 'semi1_winner', 'semi2_winner', order++));
   } else {
     // 5-8 teams: quarters + semis + 3rd place + final
     const seeds = [...teamIds];
@@ -551,64 +528,13 @@ export function generateSingleEliminationBracket(teamIds, startOrder = 1) {
 
     for (let i = 0; i < qPairs.length; i++) {
       const [t1, t2, s1, s2] = qPairs[i];
-      matches.push({
-        stage: 'quarterfinal',
-        label: 'QF ' + (i + 1),
-        team1_id: t1,
-        team2_id: t2,
-        team1_source: s1,
-        team2_source: s2,
-        order: order++,
-        status: 'upcoming',
-        score: { team1: 0, team2: 0 },
-      });
+      matches.push(makeBracketMatch('quarterfinal', 'QF ' + (i + 1), t1, t2, s1, s2, order++));
     }
 
-    // Semis: QF1 winner vs QF2 winner, QF3 winner vs QF4 winner
-    matches.push({
-      stage: 'semifinal',
-      label: 'Semi 1',
-      team1_id: null,
-      team2_id: null,
-      team1_source: 'qf1_winner',
-      team2_source: 'qf2_winner',
-      order: order++,
-      status: 'upcoming',
-      score: { team1: 0, team2: 0 },
-    });
-    matches.push({
-      stage: 'semifinal',
-      label: 'Semi 2',
-      team1_id: null,
-      team2_id: null,
-      team1_source: 'qf3_winner',
-      team2_source: 'qf4_winner',
-      order: order++,
-      status: 'upcoming',
-      score: { team1: 0, team2: 0 },
-    });
-    matches.push({
-      stage: 'third_place',
-      label: '3rd Place Match',
-      team1_id: null,
-      team2_id: null,
-      team1_source: 'semi1_loser',
-      team2_source: 'semi2_loser',
-      order: order++,
-      status: 'upcoming',
-      score: { team1: 0, team2: 0 },
-    });
-    matches.push({
-      stage: 'final',
-      label: 'Final',
-      team1_id: null,
-      team2_id: null,
-      team1_source: 'semi1_winner',
-      team2_source: 'semi2_winner',
-      order: order++,
-      status: 'upcoming',
-      score: { team1: 0, team2: 0 },
-    });
+    matches.push(makeBracketMatch('semifinal', 'Semi 1', null, null, 'qf1_winner', 'qf2_winner', order++));
+    matches.push(makeBracketMatch('semifinal', 'Semi 2', null, null, 'qf3_winner', 'qf4_winner', order++));
+    matches.push(makeBracketMatch('third_place', '3rd Place Match', null, null, 'semi1_loser', 'semi2_loser', order++));
+    matches.push(makeBracketMatch('final', 'Final', null, null, 'semi1_winner', 'semi2_winner', order++));
   }
 
   return matches;
@@ -626,6 +552,9 @@ export async function populateKnockoutFromQuarters(allMatches) {
   if (quarters.length < 4) return; // All 4 quarterfinals must be finished
 
   const qfWinners = quarters.map(([, m]) => m.winner_id);
+
+  // Guard: all winners must be non-null
+  if (qfWinners.some(w => !w)) return;
 
   const updates = {};
   const semis = matchEntries

@@ -269,12 +269,31 @@ describe('generateSingleEliminationBracket', () => {
     expect(semis[1].team1_id).toBeNull();
   });
 
-  it('handles 2 teams (just semis + final structure)', () => {
+  it('handles 2 teams with bye matches auto-resolved', () => {
     const matches = generateSingleEliminationBracket(['t1', 't2'], 1);
-    expect(matches).toHaveLength(4); // 2 semis (one with bye) + 3rd + final
+    expect(matches).toHaveLength(4);
     const semis = matches.filter((m) => m.stage === 'semifinal');
+    // Semi 1: t1 vs null (bye) → auto-resolved, t1 wins
     expect(semis[0].team1_id).toBe('t1');
-    expect(semis[0].team2_id).toBeNull(); // bye
+    expect(semis[0].team2_id).toBeNull();
+    expect(semis[0].status).toBe('finished');
+    expect(semis[0].winner_id).toBe('t1');
+    // Semi 2: t2 vs null (bye) → auto-resolved, t2 wins
+    expect(semis[1].team1_id).toBe('t2');
+    expect(semis[1].team2_id).toBeNull();
+    expect(semis[1].status).toBe('finished');
+    expect(semis[1].winner_id).toBe('t2');
+  });
+
+  it('handles 3 teams with one bye match', () => {
+    const matches = generateSingleEliminationBracket(['t1', 't2', 't3'], 1);
+    const semis = matches.filter((m) => m.stage === 'semifinal');
+    // Semi 1: t1 vs null → bye, auto-resolved
+    expect(semis[0].status).toBe('finished');
+    expect(semis[0].winner_id).toBe('t1');
+    // Semi 2: t2 vs t3 → normal match
+    expect(semis[1].status).toBe('upcoming');
+    expect(semis[1].winner_id).toBeNull();
   });
 
   it('returns empty for less than 2 teams', () => {
