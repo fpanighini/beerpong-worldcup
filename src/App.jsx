@@ -25,6 +25,7 @@ import AdminPlayers from './pages/admin/AdminPlayers';
 import AdminTournament from './pages/admin/AdminTournament';
 import AdminMatches from './pages/admin/AdminMatches';
 import AdminBetting from './pages/admin/AdminBetting';
+import AdminErrors from './pages/admin/AdminErrors';
 
 import TVDisplay from './pages/tv/TVDisplay';
 
@@ -80,6 +81,7 @@ export default function App() {
               <Route path="tournament" element={<AdminTournament />} />
               <Route path="matches" element={<ErrorBoundary><AdminMatches /></ErrorBoundary>} />
               <Route path="betting" element={<AdminBetting />} />
+              <Route path="errors" element={<AdminErrors />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

@@ -17,6 +17,9 @@ export default function AdminPanel() {
         <NavLink to="/admin/betting" className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}>
           Betting
         </NavLink>
+        <NavLink to="/admin/errors" className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}>
+          Errors
+        </NavLink>
       </nav>
       <div className="admin-content">
         <Outlet />
