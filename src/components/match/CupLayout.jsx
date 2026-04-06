@@ -30,25 +30,33 @@ export default function CupLayout({ cups: rawCups, onCupTap, interactive = false
         slotToCup[Number(slot)] = Number(cupIdx);
       });
     } else {
+      // No cupMap stored — map unsunk cups to formation slots dynamically
       const unsunkIndices = Object.entries(cups)
         .filter(([, c]) => !c?.sunk)
         .map(([i]) => Number(i));
-      slotToCup = {};
-      unsunkIndices.forEach((cupIdx, slot) => {
-        slotToCup[slot] = cupIdx;
-      });
+
+      // If all cups are sunk, skip formation and use default triangle
+      if (unsunkIndices.length === 0) {
+        // Fall through to default rows — all cups render as sunk in triangle
+      } else {
+        slotToCup = {};
+        unsunkIndices.forEach((cupIdx, slot) => {
+          slotToCup[slot] = cupIdx;
+        });
+      }
     }
 
-    // Build rows from formation positions, keeping cups in their assigned slots
-    const rowMap = {};
-    formationDef.positions.forEach((pos, i) => {
-      const row = Math.round(pos.row);
-      if (!rowMap[row]) rowMap[row] = [];
-      const cupIdx = slotToCup[i];
-      if (cupIdx !== undefined) rowMap[row].push(cupIdx);
-    });
-
-    rows = Object.keys(rowMap).sort((a, b) => a - b).map(r => rowMap[r]);
+    // Only apply formation layout if we have a valid mapping
+    if (slotToCup) {
+      const rowMap = {};
+      formationDef.positions.forEach((pos, i) => {
+        const row = Math.round(pos.row);
+        if (!rowMap[row]) rowMap[row] = [];
+        const cupIdx = slotToCup[i];
+        if (cupIdx !== undefined) rowMap[row].push(cupIdx);
+      });
+      rows = Object.keys(rowMap).sort((a, b) => a - b).map(r => rowMap[r]);
+    }
   }
 
   const displayRows = flipped ? [...rows].reverse() : rows;
