@@ -123,6 +123,7 @@ export default function AdminMatches() {
       setPendingCup(null);
       if (allSunk) {
         await endMatch(selectedMatchId);
+        if (postMatchRef.current) await postMatchRef.current(selectedMatchId);
       }
     } catch (err) {
       setError(safeStr(err?.message || err));
