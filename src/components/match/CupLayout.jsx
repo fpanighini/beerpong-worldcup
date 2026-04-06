@@ -4,7 +4,13 @@ import { CUP_POSITIONS, FORMATIONS } from '../../utils/cupLayout';
  * Visual cup layout. Supports triangle (default) and rerack formations.
  * Only shows unsunk cups in their formation positions.
  */
-export default function CupLayout({ cups = {}, onCupTap, interactive = false, flipped = false, activeCup = null, formation = null, cupMap = null }) {
+export default function CupLayout({ cups: rawCups, onCupTap, interactive = false, flipped = false, activeCup = null, formation = null, cupMap = null }) {
+  // Normalize cups: ensure it's always an object with keys 0-5
+  const cups = {};
+  for (let i = 0; i < 6; i++) {
+    const c = rawCups?.[i];
+    cups[i] = c || { sunk: false, sunk_by: null, sunk_at: null };
+  }
   // Default triangle rows
   let rows = [
     [0],       // Row 0: 1 cup
