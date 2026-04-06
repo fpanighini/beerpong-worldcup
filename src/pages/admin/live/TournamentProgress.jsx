@@ -3,7 +3,7 @@ import { set, get } from 'firebase/database';
 import { beerpongRef } from '../../../config/firebase';
 import { useFirebaseValue } from '../../../hooks/useFirebase';
 import { getPhasesForFormat, getNextPhase, PHASE_LABELS } from '../../../utils/formatConfig';
-import { populateKnockoutTeams, populateKnockoutFromSemis, populateKnockoutFromQuarters } from '../../../utils/tournament';
+import { populateKnockoutTeams, populateKnockoutFromSemis, populateKnockoutFromQuarters, recalculateAndWriteStandings, recalculateAndWriteRoundRobinStandings } from '../../../utils/tournament';
 import { lockPreTournament, resolvePreTournamentBets } from '../../../utils/bettingEngine';
 import { calculateAwards } from '../../../utils/awards';
 import Modal from '../../../components/ui/Modal';
@@ -92,6 +92,35 @@ export default function TournamentProgress() {
     }
   };
 
+  const handleRecalculateStandings = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const [matchesSnap, groupsSnap, teamsSnap] = await Promise.all([
+        get(beerpongRef('matches')),
+        get(beerpongRef('groups')),
+        get(beerpongRef('teams')),
+      ]);
+      const allMatches = matchesSnap.val() || {};
+      const freshGroups = groupsSnap.val();
+      const freshTeams = teamsSnap.val();
+      const allMatchesArr = Object.values(allMatches);
+
+      if (format === 'groups_knockout' && freshGroups) {
+        for (const [groupId, group] of Object.entries(freshGroups)) {
+          const teamIds = group.team_ids || [];
+          await recalculateAndWriteStandings(groupId, allMatchesArr, teamIds);
+        }
+      } else if (format === 'round_robin' && freshTeams) {
+        await recalculateAndWriteRoundRobinStandings(allMatches, Object.keys(freshTeams));
+      }
+    } catch (e) {
+      setError(String(e?.message || e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handlePopulateKnockout = async () => {
     setBusy(true);
     setError('');
@@ -143,6 +172,14 @@ export default function TournamentProgress() {
             Advance to {PHASE_LABELS[nextPhase] || nextPhase}
           </button>
         )}
+
+        <button
+          className="btn btn-secondary btn-small"
+          onClick={handleRecalculateStandings}
+          disabled={busy}
+        >
+          Recalculate Standings
+        </button>
 
         {(format === 'groups_knockout' || format === 'single_elimination') && (
           <button
