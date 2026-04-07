@@ -30,20 +30,9 @@ export default function CupLayout({ cups: rawCups, onCupTap, interactive = false
         slotToCup[Number(slot)] = Number(cupIdx);
       });
     } else {
-      // No cupMap stored — map unsunk cups to formation slots dynamically
-      const unsunkIndices = Object.entries(cups)
-        .filter(([, c]) => !c?.sunk)
-        .map(([i]) => Number(i));
-
-      // If all cups are sunk, skip formation and use default triangle
-      if (unsunkIndices.length === 0) {
-        // Fall through to default rows — all cups render as sunk in triangle
-      } else {
-        slotToCup = {};
-        unsunkIndices.forEach((cupIdx, slot) => {
-          slotToCup[slot] = cupIdx;
-        });
-      }
+      // No cupMap stored (old data) — skip formation, use default triangle.
+      // Without a cupMap we can't know which cups were in which formation slots,
+      // so just show all cups in the standard triangle layout.
     }
 
     // Only apply formation layout if we have a valid mapping
