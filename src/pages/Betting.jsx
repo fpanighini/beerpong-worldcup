@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useFirebaseValue } from '../hooks/useFirebase';
 import { placeBet } from '../utils/bettingEngine';
 import Card from '../components/ui/Card';
+import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
 export default function Betting() {
@@ -297,7 +298,8 @@ export default function Betting() {
               return (
               <div key={pid} className={'standings-row' + (pid === playerId ? ' standings-qualifying' : '')}>
                 <span className="st-pos">{i + 1}</span>
-                <span className="st-team">
+                <span className="st-team" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <PlayerAvatar player={players?.[pid]} size={28} />
                   <Link to={'/players/' + pid}>{getPlayerName(pid)}</Link>
                 </span>
                 <span className="st-num st-pts st-wide">{(bal.balance || 0).toLocaleString()}</span>
@@ -319,7 +321,10 @@ export default function Betting() {
               {allBets.sort((a, b) => (b[1].placed_at || 0) - (a[1].placed_at || 0)).slice(0, 50).map(([bid, bet]) => (
                 <div key={bid} className={`betting-bet-card betting-bet-${bet.status}`}>
                   <div className="betting-bet-info">
-                    <span className="admin-table-name">{getPlayerName(bet.player_id)}</span>
+                    <span className="admin-table-name" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <PlayerAvatar player={players?.[bet.player_id]} size={24} />
+                      {getPlayerName(bet.player_id)}
+                    </span>
                     <span className="betting-bet-category">{(bet.category || '').replace(/_/g, ' ')} — {resolveSelection(bet)}</span>
                   </div>
                   <div className="betting-bet-numbers">

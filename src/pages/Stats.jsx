@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useFirebaseValue } from '../hooks/useFirebase';
 import { exportTournamentData } from '../utils/excelExport';
 import Card from '../components/ui/Card';
+import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
 export default function Stats() {
@@ -134,8 +135,14 @@ export default function Stats() {
             <div className="standings-table">
               <div className="standings-header">
                 <span className="st-team">Stat</span>
-                <span className="st-num">{getPlayerName(compare1)}</span>
-                <span className="st-num">{getPlayerName(compare2)}</span>
+                <span className="st-num" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                  <PlayerAvatar player={players?.[compare1]} size={32} />
+                  {getPlayerName(compare1)}
+                </span>
+                <span className="st-num" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                  <PlayerAvatar player={players?.[compare2]} size={32} />
+                  {getPlayerName(compare2)}
+                </span>
               </div>
               <div className="standings-row">
                 <span className="st-team">Cups</span>
@@ -182,17 +189,20 @@ export default function Stats() {
                       <span className="admin-table-detail">{AWARD_STAT_LABELS[key](award)}</span>
                     ) : null}
                   </div>
-                  {linkTo ? (
-                    <Link to={linkTo} style={{ color: 'var(--text-accent)', fontSize: 14 }}>
-                      {award.player_id ? getPlayerName(award.player_id) : ''}
-                      {award.team_id ? getTeamLabel(award.team_id) : ''}
-                    </Link>
-                  ) : (
-                    <span style={{ color: 'var(--text-primary)', fontSize: 14 }}>
-                      {award.player_id ? getPlayerName(award.player_id) : ''}
-                      {award.team_id ? getTeamLabel(award.team_id) : ''}
-                    </span>
-                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    {award.player_id && <PlayerAvatar player={players?.[award.player_id]} size={32} />}
+                    {linkTo ? (
+                      <Link to={linkTo} style={{ color: 'var(--text-accent)', fontSize: 14 }}>
+                        {award.player_id ? getPlayerName(award.player_id) : ''}
+                        {award.team_id ? getTeamLabel(award.team_id) : ''}
+                      </Link>
+                    ) : (
+                      <span style={{ color: 'var(--text-primary)', fontSize: 14 }}>
+                        {award.player_id ? getPlayerName(award.player_id) : ''}
+                        {award.team_id ? getTeamLabel(award.team_id) : ''}
+                      </span>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -219,7 +229,8 @@ export default function Stats() {
             {topScorers.slice(0, 20).map((s, i) => (
               <div key={s.pid} className={`standings-row ${i === 0 ? 'standings-qualifying' : ''}`}>
                 <span className="st-pos">{i + 1}</span>
-                <span className="st-team">
+                <span className="st-team" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <PlayerAvatar player={players?.[s.pid]} size={28} />
                   <Link to={`/players/${s.pid}`}>{getPlayerName(s.pid)}</Link>
                 </span>
                 <span className="st-num" style={{ color: 'var(--gold)' }}>{s.cups}</span>

@@ -5,6 +5,7 @@ import CupLayout from '../components/match/CupLayout';
 import MatchTimer from '../components/match/MatchTimer';
 import BackButton from '../components/ui/BackButton';
 import Card from '../components/ui/Card';
+import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
 export default function MatchDetail() {
@@ -119,7 +120,8 @@ export default function MatchDetail() {
               <div className="admin-table">
                 {[team.player1_id, team.player2_id].map((pid) => (
                   <div key={pid} className="admin-table-row">
-                    <div className="admin-table-info">
+                    <div className="admin-table-info" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <PlayerAvatar player={players?.[pid]} size={36} />
                       <Link to={'/players/' + pid} className="admin-table-name" style={{ color: isWinner ? 'var(--win-green)' : 'var(--text-accent)' }}>
                         {getPlayerName(pid)}
                       </Link>

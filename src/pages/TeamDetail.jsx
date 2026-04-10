@@ -3,6 +3,7 @@ import { useFirebaseValue } from '../hooks/useFirebase';
 import MatchCard from '../components/match/MatchCard';
 import BackButton from '../components/ui/BackButton';
 import Card from '../components/ui/Card';
+import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
 export default function TeamDetail() {
@@ -44,13 +45,13 @@ export default function TeamDetail() {
       {team.is_champion_pair && <span className="champion-badge" style={{ marginBottom: 16, display: 'inline-block' }}>DEFENDING CHAMPIONS</span>}
 
       <Card>
-        <div style={{ display: 'flex', gap: 24 }}>
-          <Link to={`/players/${team.player1_id}`} style={{ color: 'var(--text-accent)' }}>
-            {getPlayerName(team.player1_id)}
-          </Link>
-          <Link to={`/players/${team.player2_id}`} style={{ color: 'var(--text-accent)' }}>
-            {getPlayerName(team.player2_id)}
-          </Link>
+        <div style={{ display: 'flex', gap: 32, justifyContent: 'center' }}>
+          {[team.player1_id, team.player2_id].map((pid) => (
+            <Link key={pid} to={`/players/${pid}`} style={{ color: 'var(--text-accent)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
+              <PlayerAvatar player={players?.[pid]} size={64} />
+              <span>{getPlayerName(pid)}</span>
+            </Link>
+          ))}
         </div>
       </Card>
 

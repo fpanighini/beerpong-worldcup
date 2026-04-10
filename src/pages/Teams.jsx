@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useFirebaseValue } from '../hooks/useFirebase';
 import Card from '../components/ui/Card';
+import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
 export default function Teams() {
@@ -24,6 +25,10 @@ export default function Teams() {
             return (
               <Link to={`/teams/${id}`} key={id} className="team-card-link">
                 <Card className="team-card">
+                  <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 8 }}>
+                    <PlayerAvatar player={p1} size={48} />
+                    <PlayerAvatar player={p2} size={48} />
+                  </div>
                   <h3>{team.name || `${p1?.nickname || '?'} & ${p2?.nickname || '?'}`}</h3>
                   {team.is_champion_pair && <span className="champion-badge">DEFENDING CHAMPIONS</span>}
                 </Card>

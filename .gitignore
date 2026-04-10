@@ -33,3 +33,5 @@ dist-ssr
 # Seed script (contains plaintext passwords)
 seed.cjs
 seed.js
+firebase.json
+database.rules.json

@@ -1,5 +1,6 @@
 import { useFirebaseValue } from '../../hooks/useFirebase';
 import LoadingSpinner from '../ui/LoadingSpinner';
+import PlayerAvatar from '../ui/PlayerAvatar';
 import ScoreDisplay from '../match/ScoreDisplay';
 import CupLayout from '../match/CupLayout';
 import MatchTimer from '../match/MatchTimer';
@@ -116,13 +117,25 @@ export default function TVMatch({ matchId }) {
       <div style={styles.stage}>{stageLabel}</div>
 
       <div style={styles.scoreRow}>
-        <div style={styles.teamName}>{getTeamLabel(match.team1_id)}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <PlayerAvatar player={players?.[teams?.[match.team1_id]?.player1_id]} size={48} />
+            <PlayerAvatar player={players?.[teams?.[match.team1_id]?.player2_id]} size={48} />
+          </div>
+          <div style={styles.teamName}>{getTeamLabel(match.team1_id)}</div>
+        </div>
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <span style={styles.score}>{s1}</span>
           <span style={styles.separator}>-</span>
           <span style={styles.score}>{s2}</span>
         </div>
-        <div style={styles.teamName}>{getTeamLabel(match.team2_id)}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <PlayerAvatar player={players?.[teams?.[match.team2_id]?.player1_id]} size={48} />
+            <PlayerAvatar player={players?.[teams?.[match.team2_id]?.player2_id]} size={48} />
+          </div>
+          <div style={styles.teamName}>{getTeamLabel(match.team2_id)}</div>
+        </div>
       </div>
 
       <div style={styles.cupsRow}>
