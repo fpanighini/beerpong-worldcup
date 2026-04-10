@@ -91,6 +91,13 @@ export default function TVController() {
     if (currentStep > 0) {
       const step = CEREMONY_STEPS[currentStep];
       if (step.type === 'indexed') {
+        const idx = ceremony?.[step.indexKey] || 0;
+        if (idx > 0) {
+          // Go to previous item within this step
+          set(beerpongRef(step.indexPath), idx - 1);
+          return;
+        }
+        // At first item — go back to previous step
         set(beerpongRef(step.indexPath), 0);
       }
       set(beerpongRef('ceremony/step'), currentStep - 1);
