@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { useFirebaseValue } from '../../hooks/useFirebase';
 import LoadingSpinner from '../ui/LoadingSpinner';
 
@@ -147,6 +148,8 @@ export default function TVCeremony({ step = 0 }) {
   const { value: groups, loading: l3 } = useFirebaseValue('groups');
   const { value: currentIndex, loading: l4 } = useFirebaseValue('ceremony/current_player_index');
   const { value: ceremony } = useFirebaseValue('ceremony');
+  const { value: gallery } = useFirebaseValue('gallery');
+  const [throwbackIdx, setThrowbackIdx] = useState(0);
 
   if (l1 || l2 || l3 || l4) return <LoadingSpinner />;
 
@@ -162,12 +165,33 @@ export default function TVCeremony({ step = 0 }) {
   const playerList = players ? Object.entries(players) : [];
   const currentPlayer = playerList[currentIndex || 0];
 
-  // Step 0: Throwback title
+  // Step 0: Throwback — cycle through 2025 gallery photos
+  const throwbackPhotos = gallery
+    ? Object.values(gallery).filter(i => i.caption?.includes('2025')).sort((a, b) => (a.order || 0) - (b.order || 0))
+    : [];
+
+  useEffect(() => {
+    if (step !== 0 || throwbackPhotos.length === 0) return;
+    const interval = setInterval(() => {
+      setThrowbackIdx(prev => (prev + 1) % throwbackPhotos.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [step, throwbackPhotos.length]);
+
   if (step === 0) {
+    const photo = throwbackPhotos[throwbackIdx % Math.max(throwbackPhotos.length, 1)];
     return (
       <div style={styles.container}>
         <div style={styles.megaTitle}>2025 Throwback</div>
-        <div style={styles.subtitle}>Farnet Beerpong World Cup</div>
+        {photo ? (
+          <img src={photo.url} alt={photo.caption} style={{
+            maxWidth: '70vw', maxHeight: '55vh', borderRadius: 16,
+            border: '4px solid #d4af37', objectFit: 'contain', marginTop: 32,
+          }} />
+        ) : null}
+        {photo?.caption && (
+          <div style={{ ...styles.subtitle, marginTop: 16 }}>{photo.caption}</div>
+        )}
       </div>
     );
   }
@@ -196,6 +220,11 @@ export default function TVCeremony({ step = 0 }) {
           {player.nickname && (
             <div style={styles.playerNickname}>"{player.nickname}"</div>
           )}
+          <div style={{ display: 'flex', gap: 40, marginTop: 24, fontSize: 28, color: '#ccc', fontFamily: 'var(--font-heading)' }}>
+            {player.height && <span>{player.height} cm</span>}
+            {player.weight && <span>{player.weight} kg</span>}
+            {player.dominant_hand && <span>{player.dominant_hand === 'left' ? 'Zurdo' : 'Diestro'}</span>}
+          </div>
         </div>
       </div>
     );
