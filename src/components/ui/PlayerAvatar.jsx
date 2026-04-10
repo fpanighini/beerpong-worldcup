@@ -5,7 +5,7 @@ export default function PlayerAvatar({ player, size = 36, style }) {
   if (!player) return null;
   const s = {
     width: size, height: size, borderRadius: '50%', objectFit: 'cover',
-    flexShrink: 0, ...style,
+    objectPosition: 'top', flexShrink: 0, ...style,
   };
   if (player.photo_url) {
     return <img src={player.photo_url} alt={player.nickname || player.name} style={s} />;

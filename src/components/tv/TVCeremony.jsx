@@ -43,6 +43,7 @@ const styles = {
     height: 300,
     borderRadius: '50%',
     objectFit: 'cover',
+    objectPosition: 'top',
     border: '4px solid #d4af37',
     background: '#222',
   },

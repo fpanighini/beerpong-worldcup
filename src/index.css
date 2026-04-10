@@ -664,6 +664,7 @@ img {
   height: 80px;
   border-radius: 50%;
   object-fit: cover;
+  object-position: top;
   margin: 0 auto 12px;
   border: 2px solid var(--gold-dark);
 }
@@ -715,6 +716,7 @@ img {
   height: 100px;
   border-radius: 50%;
   object-fit: cover;
+  object-position: top;
   border: 3px solid var(--gold);
   flex-shrink: 0;
 }
