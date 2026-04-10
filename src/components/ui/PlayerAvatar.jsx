@@ -4,7 +4,7 @@ import { useState } from 'react';
  * Circular player photo avatar with fallback initial.
  * Clicking opens a full-size lightbox of the photo.
  */
-export default function PlayerAvatar({ player, size = 36, style, clickable = true }) {
+export default function PlayerAvatar({ player, size = 36, style, clickable = false }) {
   const [showFull, setShowFull] = useState(false);
 
   if (!player) return null;

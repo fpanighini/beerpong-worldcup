@@ -47,7 +47,7 @@ export default function PlayerProfile() {
       <BackButton />
       <Card className="profile-card">
         <div className="profile-header">
-          <PlayerAvatar player={player} size={100} style={{ border: '3px solid var(--gold)' }} />
+          <PlayerAvatar player={player} size={100} style={{ border: '3px solid var(--gold)' }} clickable />
           <div className="profile-info">
             <h2>
               {player.nickname || player.name}
