@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useFirebaseValue } from '../hooks/useFirebase';
 import Card from '../components/ui/Card';
+import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
 export default function Players() {
@@ -20,9 +21,7 @@ export default function Players() {
           {playerList.map(([id, player]) => (
             <Link to={`/players/${id}`} key={id} className="player-card-link">
               <Card className="player-card">
-                {player.photo_url && (
-                  <img src={player.photo_url} alt={player.nickname} className="player-photo" />
-                )}
+                <PlayerAvatar player={player} size={80} style={{ margin: '0 auto 12px', border: '2px solid var(--gold-dark)' }} />
                 <h3>{player.nickname || player.name}</h3>
                 <p className="player-name">{player.name}</p>
               </Card>

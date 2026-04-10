@@ -4,6 +4,7 @@ import { useFirebaseValue } from '../hooks/useFirebase';
 import MatchCard from '../components/match/MatchCard';
 import BadgeDisplay from '../components/player/BadgeDisplay';
 import Card from '../components/ui/Card';
+import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
 export default function MyPage() {
@@ -52,9 +53,7 @@ export default function MyPage() {
       {/* Profile summary */}
       <Card style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          {player.photo_url ? (
-            <img src={player.photo_url} alt={player.nickname} className="profile-photo" style={{ width: 64, height: 64 }} />
-          ) : null}
+          <PlayerAvatar player={player} size={64} style={{ border: '3px solid var(--gold)' }} />
           <div>
             <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: 24, color: 'var(--gold)', textTransform: 'uppercase' }}>
               {player.nickname || player.name}

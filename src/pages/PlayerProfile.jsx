@@ -3,6 +3,7 @@ import { useFirebaseValue } from '../hooks/useFirebase';
 import BadgeDisplay from '../components/player/BadgeDisplay';
 import BackButton from '../components/ui/BackButton';
 import Card from '../components/ui/Card';
+import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
 export default function PlayerProfile() {
@@ -46,9 +47,7 @@ export default function PlayerProfile() {
       <BackButton />
       <Card className="profile-card">
         <div className="profile-header">
-          {player.photo_url && (
-            <img src={player.photo_url} alt={player.nickname} className="profile-photo" />
-          )}
+          <PlayerAvatar player={player} size={100} style={{ border: '3px solid var(--gold)' }} />
           <div className="profile-info">
             <h2>
               {player.nickname || player.name}
