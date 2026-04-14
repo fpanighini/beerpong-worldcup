@@ -35,3 +35,6 @@ seed.cjs
 seed.js
 firebase.json
 database.rules.json
+
+# Firebase backups
+backup-*.json

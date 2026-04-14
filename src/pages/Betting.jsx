@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useFirebaseValue } from '../hooks/useFirebase';
-import { placeBet } from '../utils/bettingEngine';
+import { placeBet, getBetLimits } from '../utils/bettingEngine';
 import Card from '../components/ui/Card';
 import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
@@ -18,6 +18,7 @@ export default function Betting() {
   const { value: matches } = useFirebaseValue('matches');
   const { value: teams } = useFirebaseValue('teams');
   const { value: players } = useFirebaseValue('players');
+  const { value: participants } = useFirebaseValue('betting/participants');
 
   const [tab, setTab] = useState('place');
   const [selectedBet, setSelectedBet] = useState(null); // {type, category, matchId, selection, odds}
@@ -35,6 +36,22 @@ export default function Betting() {
   const getTeamLabel = (tid) => {
     const t = teams?.[tid]; if (!t) return '?';
     return t.name || `${getPlayerName(t.player1_id)} & ${getPlayerName(t.player2_id)}`;
+  };
+
+  const isParticipant = participants?.[playerId] === true;
+
+  // Own team detection for self-bet blocking
+  const ownTeamId = teams
+    ? Object.entries(teams).find(([, t]) => t.player1_id === playerId || t.player2_id === playerId)?.[0]
+    : null;
+
+  // Bet limits
+  const { minBet, maxBet } = getBetLimits(balance);
+
+  // Check if player already has a pending bet on a market
+  const hasPendingBet = (category, matchId) => {
+    const marketKey = matchId ? `${matchId}_${category}` : `pre_${category}`;
+    return myBets.some(([, b]) => b.status === 'pending' && b.market_key === marketKey);
   };
 
   // Resolve a bet selection ID to a human-readable name
@@ -56,7 +73,8 @@ export default function Betting() {
   const handlePlaceBet = async () => {
     if (!selectedBet || !amount) return;
     const amt = Number(amount);
-    if (amt <= 0 || amt > balance) { setError('Invalid amount'); return; }
+    if (amt !== Math.floor(amt)) { setError('Bet must be a whole number'); return; }
+    if (amt < minBet || amt > maxBet) { setError(`Bet must be between ${minBet} and ${maxBet} coins`); return; }
     setBusy(true); setError(''); setSuccess('');
     try {
       await placeBet(playerId, {
@@ -83,7 +101,7 @@ export default function Betting() {
 
   // Leaderboard
   const leaderboard = balances
-    ? Object.entries(balances).sort((a, b) => (b[1].balance || 0) - (a[1].balance || 0))
+    ? Object.entries(balances).filter(([pid]) => participants?.[pid]).sort((a, b) => (b[1].balance || 0) - (a[1].balance || 0))
     : [];
 
   const upcomingMatches = matches
@@ -94,11 +112,20 @@ export default function Betting() {
     <div className="page-betting">
       <h2 className="page-title">BETTING</h2>
 
-      <div className="betting-balance">
-        <span className="balance-label">Your Balance</span>
-        <span className="balance-value">{balance.toLocaleString()}</span>
-        <span className="balance-coins">coins</span>
-      </div>
+      {!isParticipant && (
+        <Card style={{ marginBottom: 16, textAlign: 'center', padding: 24 }}>
+          <p style={{ color: 'var(--text-secondary)' }}>You are not participating in betting.</p>
+        </Card>
+      )}
+
+      {isParticipant && (
+        <div className="betting-balance">
+          <span className="balance-label">Your Balance</span>
+          <span className="balance-value">{balance.toLocaleString()}</span>
+          <span className="balance-coins">coins</span>
+          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Min: {minBet} · Max: {maxBet}</span>
+        </div>
+      )}
 
       <div className="tab-buttons">
         {['place', 'my', 'leaderboard', 'all'].map((t) => (
@@ -111,7 +138,11 @@ export default function Betting() {
       {error && <p className="form-error" style={{ marginBottom: 8 }}>{error}</p>}
       {success && <p style={{ color: 'var(--win-green)', fontSize: 13, marginBottom: 8 }}>{success}</p>}
 
-      {tab === 'place' && (
+      {tab === 'place' && !isParticipant && (
+        <p className="empty-state">You are not participating in betting.</p>
+      )}
+
+      {tab === 'place' && isParticipant && (
         <div>
           {/* Bet slip */}
           {selectedBet && (
@@ -125,8 +156,9 @@ export default function Betting() {
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <input
                   type="number"
-                  min={1}
-                  max={balance}
+                  min={minBet}
+                  max={maxBet}
+                  step={1}
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="Amount"
@@ -153,43 +185,63 @@ export default function Betting() {
               </h3>
               {odds.pre_tournament.champion && (
                 <div className="betting-market">
-                  <div className="betting-market-title">Tournament Champion</div>
+                  <div className="betting-market-title">Tournament Champion{hasPendingBet('champion', null) ? ' (bet placed)' : ''}</div>
                   <div className="betting-selections">
-                    {Object.entries(odds.pre_tournament.champion).map(([tid, o]) => (
-                      <button key={tid} className={`betting-selection ${selectedBet?.selection === tid && selectedBet?.category === 'champion' ? 'selected' : ''}`}
-                        onClick={() => selectOdds('pre_tournament', 'champion', null, tid, o)}>
-                        <span>{getTeamLabel(tid)}</span><span className="betting-odds-badge">{o}x</span>
-                      </button>
-                    ))}
+                    {Object.entries(odds.pre_tournament.champion).map(([tid, o]) => {
+                      const isSelf = tid === ownTeamId;
+                      const alreadyBet = hasPendingBet('champion', null);
+                      return (
+                        <button key={tid} className={`betting-selection ${selectedBet?.selection === tid && selectedBet?.category === 'champion' ? 'selected' : ''}`}
+                          disabled={isSelf || alreadyBet}
+                          style={isSelf || alreadyBet ? { opacity: 0.4, cursor: 'not-allowed' } : {}}
+                          onClick={() => selectOdds('pre_tournament', 'champion', null, tid, o)}>
+                          <span>{getTeamLabel(tid)}{isSelf ? ' (you)' : ''}</span><span className="betting-odds-badge">{o}x</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
               {odds.pre_tournament.top_scorer && (
                 <div className="betting-market">
-                  <div className="betting-market-title">Top Scorer</div>
+                  <div className="betting-market-title">Top Scorer{hasPendingBet('top_scorer', null) ? ' (bet placed)' : ''}</div>
                   <div className="betting-selections">
-                    {Object.entries(odds.pre_tournament.top_scorer).map(([pid, o]) => (
-                      <button key={pid} className={`betting-selection ${selectedBet?.selection === pid && selectedBet?.category === 'top_scorer' ? 'selected' : ''}`}
-                        onClick={() => selectOdds('pre_tournament', 'top_scorer', null, pid, o)}>
-                        <span>{getPlayerName(pid)}</span><span className="betting-odds-badge">{o}x</span>
-                      </button>
-                    ))}
+                    {Object.entries(odds.pre_tournament.top_scorer).map(([pid, o]) => {
+                      const isSelf = pid === playerId;
+                      const alreadyBet = hasPendingBet('top_scorer', null);
+                      return (
+                        <button key={pid} className={`betting-selection ${selectedBet?.selection === pid && selectedBet?.category === 'top_scorer' ? 'selected' : ''}`}
+                          disabled={isSelf || alreadyBet}
+                          style={isSelf || alreadyBet ? { opacity: 0.4, cursor: 'not-allowed' } : {}}
+                          onClick={() => selectOdds('pre_tournament', 'top_scorer', null, pid, o)}>
+                          <span>{getPlayerName(pid)}{isSelf ? ' (you)' : ''}</span><span className="betting-odds-badge">{o}x</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
-              {(config?.format || 'groups_knockout') === 'groups_knockout' && odds.pre_tournament.group_winner && Object.entries(odds.pre_tournament.group_winner).map(([gid, groupOdds]) => (
-                <div key={gid} className="betting-market">
-                  <div className="betting-market-title">{gid === 'groupA' ? 'Group A' : 'Group B'} Winner</div>
-                  <div className="betting-selections">
-                    {Object.entries(groupOdds).map(([tid, o]) => (
-                      <button key={tid} className={`betting-selection ${selectedBet?.selection === tid && selectedBet?.category === 'group_winner' ? 'selected' : ''}`}
-                        onClick={() => selectOdds('pre_tournament', 'group_winner', null, tid, o)}>
-                        <span>{getTeamLabel(tid)}</span><span className="betting-odds-badge">{o}x</span>
-                      </button>
-                    ))}
+              {(config?.format || 'groups_knockout') === 'groups_knockout' && odds.pre_tournament.group_winner && Object.entries(odds.pre_tournament.group_winner).map(([gid, groupOdds]) => {
+                const alreadyBet = hasPendingBet('group_winner', null);
+                return (
+                  <div key={gid} className="betting-market">
+                    <div className="betting-market-title">{gid === 'groupA' ? 'Group A' : 'Group B'} Winner{alreadyBet ? ' (bet placed)' : ''}</div>
+                    <div className="betting-selections">
+                      {Object.entries(groupOdds).map(([tid, o]) => {
+                        const isSelf = tid === ownTeamId;
+                        return (
+                          <button key={tid} className={`betting-selection ${selectedBet?.selection === tid && selectedBet?.category === 'group_winner' ? 'selected' : ''}`}
+                            disabled={isSelf || alreadyBet}
+                            style={isSelf || alreadyBet ? { opacity: 0.4, cursor: 'not-allowed' } : {}}
+                            onClick={() => selectOdds('pre_tournament', 'group_winner', null, tid, o)}>
+                            <span>{getTeamLabel(tid)}{isSelf ? ' (you)' : ''}</span><span className="betting-odds-badge">{o}x</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </Card>
           )}
 
@@ -199,53 +251,52 @@ export default function Betting() {
             const isLocked = locked?.match?.[mid];
             if (!matchOdds || isLocked) return null;
 
+            // Block own matches
+            const isOwnMatch = ownTeamId && (match.team1_id === ownTeamId || match.team2_id === ownTeamId);
+            if (isOwnMatch) return (
+              <Card key={mid} style={{ marginBottom: 12, opacity: 0.4 }}>
+                <h4 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 14, marginBottom: 4 }}>
+                  {getTeamLabel(match.team1_id)} vs {getTeamLabel(match.team2_id)}
+                </h4>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>You cannot bet on your own match</p>
+              </Card>
+            );
+
+            const renderMarket = (category, title, entries) => {
+              const alreadyBet = hasPendingBet(category, mid);
+              return (
+                <div className="betting-market">
+                  <div className="betting-market-title">{title}{alreadyBet ? ' (bet placed)' : ''}</div>
+                  <div className="betting-selections">
+                    {entries.map(([sel, o, label]) => (
+                      <button key={sel} className={`betting-selection ${selectedBet?.selection === sel && selectedBet?.matchId === mid && selectedBet?.category === category ? 'selected' : ''}`}
+                        disabled={alreadyBet}
+                        style={alreadyBet ? { opacity: 0.4, cursor: 'not-allowed' } : {}}
+                        onClick={() => selectOdds('pre_match', category, mid, sel, o)}>
+                        <span>{label}</span><span className="betting-odds-badge">{o}x</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            };
+
             return (
               <Card key={mid} style={{ marginBottom: 12 }}>
                 <h4 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', fontSize: 14, marginBottom: 12 }}>
                   {getTeamLabel(match.team1_id)} vs {getTeamLabel(match.team2_id)}
                 </h4>
 
-                {matchOdds.match_result && (
-                  <div className="betting-market">
-                    <div className="betting-market-title">Match Result</div>
-                    <div className="betting-selections">
-                      {Object.entries(matchOdds.match_result).map(([sel, o]) => (
-                        <button key={sel} className={`betting-selection ${selectedBet?.selection === sel && selectedBet?.matchId === mid && selectedBet?.category === 'match_result' ? 'selected' : ''}`}
-                          onClick={() => selectOdds('pre_match', 'match_result', mid, sel, o)}>
-                          <span>{sel === 'team1' ? getTeamLabel(match.team1_id) : sel === 'team2' ? getTeamLabel(match.team2_id) : 'Draw'}</span>
-                          <span className="betting-odds-badge">{o}x</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                {matchOdds.match_result && renderMarket('match_result', 'Match Result',
+                  Object.entries(matchOdds.match_result).map(([sel, o]) => [sel, o, sel === 'team1' ? getTeamLabel(match.team1_id) : sel === 'team2' ? getTeamLabel(match.team2_id) : 'Draw'])
                 )}
 
-                {matchOdds.cup_difference && (
-                  <div className="betting-market">
-                    <div className="betting-market-title">Cup Difference</div>
-                    <div className="betting-selections">
-                      {Object.entries(matchOdds.cup_difference).map(([sel, o]) => (
-                        <button key={sel} className={`betting-selection ${selectedBet?.selection === sel && selectedBet?.matchId === mid && selectedBet?.category === 'cup_difference' ? 'selected' : ''}`}
-                          onClick={() => selectOdds('pre_match', 'cup_difference', mid, sel, o)}>
-                          <span>{sel}</span><span className="betting-odds-badge">{o}x</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                {matchOdds.cup_difference && renderMarket('cup_difference', 'Cup Difference',
+                  Object.entries(matchOdds.cup_difference).map(([sel, o]) => [sel, o, sel])
                 )}
 
-                {matchOdds.four_plus_cups && (
-                  <div className="betting-market">
-                    <div className="betting-market-title">Any Player 4+ Cups?</div>
-                    <div className="betting-selections">
-                      {Object.entries(matchOdds.four_plus_cups).map(([sel, o]) => (
-                        <button key={sel} className={`betting-selection ${selectedBet?.selection === sel && selectedBet?.matchId === mid && selectedBet?.category === 'four_plus_cups' ? 'selected' : ''}`}
-                          onClick={() => selectOdds('pre_match', 'four_plus_cups', mid, sel, o)}>
-                          <span>{sel.toUpperCase()}</span><span className="betting-odds-badge">{o}x</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                {matchOdds.four_plus_cups && renderMarket('four_plus_cups', 'Any Player 4+ Cups?',
+                  Object.entries(matchOdds.four_plus_cups).map(([sel, o]) => [sel, o, sel.toUpperCase()])
                 )}
               </Card>
             );

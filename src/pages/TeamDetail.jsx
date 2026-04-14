@@ -12,6 +12,7 @@ export default function TeamDetail() {
   const { value: matches } = useFirebaseValue('matches');
   const { value: teams } = useFirebaseValue('teams');
   const { value: players } = useFirebaseValue('players');
+  const { value: features } = useFirebaseValue('config/features');
 
   if (loading) return <LoadingSpinner />;
   if (!team) return <p className="empty-state">Team not found.</p>;
@@ -42,7 +43,7 @@ export default function TeamDetail() {
     <div className="page-team-detail">
       <BackButton />
       <h2 className="page-title">{teamLabel}</h2>
-      {team.is_champion_pair && <span className="champion-badge" style={{ marginBottom: 16, display: 'inline-block' }}>DEFENDING CHAMPIONS</span>}
+      {features?.past_champions && team.is_champion_pair && <span className="champion-badge" style={{ marginBottom: 16, display: 'inline-block' }}>DEFENDING CHAMPIONS</span>}
 
       <Card>
         <div style={{ display: 'flex', gap: 32, justifyContent: 'center' }}>

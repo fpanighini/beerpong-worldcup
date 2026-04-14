@@ -149,6 +149,8 @@ export default function TVCeremony({ step = 0 }) {
   const { value: currentIndex, loading: l4 } = useFirebaseValue('ceremony/current_player_index');
   const { value: ceremony } = useFirebaseValue('ceremony');
   const { value: gallery } = useFirebaseValue('gallery');
+  const { value: features } = useFirebaseValue('config/features');
+  const pastChampions = features?.past_champions === true;
   const [throwbackIdx, setThrowbackIdx] = useState(0);
 
   if (l1 || l2 || l3 || l4) return <LoadingSpinner />;
@@ -179,6 +181,14 @@ export default function TVCeremony({ step = 0 }) {
   }, [step, throwbackPhotos.length]);
 
   if (step === 0) {
+    if (!pastChampions) {
+      return (
+        <div style={styles.container}>
+          <div style={styles.megaTitle}>Welcome</div>
+          <div style={styles.subtitle}>Press next to continue</div>
+        </div>
+      );
+    }
     const photo = throwbackPhotos[throwbackIdx % Math.max(throwbackPhotos.length, 1)];
     return (
       <div style={styles.container}>
@@ -230,8 +240,16 @@ export default function TVCeremony({ step = 0 }) {
     );
   }
 
-  // Step 2: Champion pair announcement
+  // Step 2: Champion pair announcement (skip if past_champions is off)
   if (step === 2) {
+    if (!pastChampions) {
+      return (
+        <div style={styles.container}>
+          <div style={styles.megaTitle}>Get Ready</div>
+          <div style={styles.subtitle}>Press next to continue</div>
+        </div>
+      );
+    }
     return (
       <div style={styles.container}>
         <div style={styles.championTitle}>Defending Champions</div>

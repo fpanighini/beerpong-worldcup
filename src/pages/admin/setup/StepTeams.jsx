@@ -19,6 +19,7 @@ export default function StepTeams() {
 
   const playerList = players ? Object.entries(players) : [];
   const teamList = teams ? Object.entries(teams) : [];
+  const pastChampions = config?.features?.past_champions === true;
 
   const getPlayerName = (id) => players?.[id]?.nickname || players?.[id]?.name || '?';
 
@@ -39,7 +40,7 @@ export default function StepTeams() {
       await remove(beerpongRef('matches'));
       await remove(beerpongRef('standings'));
 
-      const championPair = config?.champion_pair || null;
+      const championPair = pastChampions ? (config?.champion_pair || null) : null;
       const playerIds = Object.keys(players);
       const drawnTeams = drawTeams(playerIds, championPair);
       await writeTeamDraw(drawnTeams);
@@ -54,40 +55,44 @@ export default function StepTeams() {
   return (
     <div>
       <h4 style={{ fontFamily: 'var(--font-heading)', textTransform: 'uppercase', marginBottom: 12 }}>
-        Champion Pair & Team Draw
+        {pastChampions ? 'Champion Pair & Team Draw' : 'Team Draw'}
       </h4>
 
-      <div className="admin-section-row">
-        <label>Champion 1</label>
-        <select
-          value={config?.champion_pair?.player1Id || ''}
-          onChange={(e) => updateConfig('champion_pair', {
-            ...config?.champion_pair,
-            player1Id: e.target.value,
-          })}
-        >
-          <option value="">— Select —</option>
-          {playerList.map(([id, p]) => (
-            <option key={id} value={id}>{p.nickname || p.name}</option>
-          ))}
-        </select>
-      </div>
+      {pastChampions && (
+        <>
+          <div className="admin-section-row">
+            <label>Champion 1</label>
+            <select
+              value={config?.champion_pair?.player1Id || ''}
+              onChange={(e) => updateConfig('champion_pair', {
+                ...config?.champion_pair,
+                player1Id: e.target.value,
+              })}
+            >
+              <option value="">— Select —</option>
+              {playerList.map(([id, p]) => (
+                <option key={id} value={id}>{p.nickname || p.name}</option>
+              ))}
+            </select>
+          </div>
 
-      <div className="admin-section-row">
-        <label>Champion 2</label>
-        <select
-          value={config?.champion_pair?.player2Id || ''}
-          onChange={(e) => updateConfig('champion_pair', {
-            ...config?.champion_pair,
-            player2Id: e.target.value,
-          })}
-        >
-          <option value="">— Select —</option>
-          {playerList.map(([id, p]) => (
-            <option key={id} value={id}>{p.nickname || p.name}</option>
-          ))}
-        </select>
-      </div>
+          <div className="admin-section-row">
+            <label>Champion 2</label>
+            <select
+              value={config?.champion_pair?.player2Id || ''}
+              onChange={(e) => updateConfig('champion_pair', {
+                ...config?.champion_pair,
+                player2Id: e.target.value,
+              })}
+            >
+              <option value="">— Select —</option>
+              {playerList.map(([id, p]) => (
+                <option key={id} value={id}>{p.nickname || p.name}</option>
+              ))}
+            </select>
+          </div>
+        </>
+      )}
 
       <div className="btn-row">
         <button
@@ -107,7 +112,7 @@ export default function StepTeams() {
             <div key={id} className="draw-team-pair">
               <span className="team-players">
                 {getPlayerName(team.player1_id)} & {getPlayerName(team.player2_id)}
-                {team.is_champion_pair && <span className="champion-badge" style={{ marginLeft: 8 }}>CHAMPS</span>}
+                {pastChampions && team.is_champion_pair && <span className="champion-badge" style={{ marginLeft: 8 }}>CHAMPS</span>}
               </span>
               <input
                 className="team-name-input"

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { set, update } from 'firebase/database';
+import { beerpongRef } from '../../../config/firebase';
 import { useFirebaseValue } from '../../../hooks/useFirebase';
 import { generatePreTournamentOdds } from '../../../utils/oddsEngine';
 import { initializeBalances, writeOdds, writeEloRatings, lockPreTournament } from '../../../utils/bettingEngine';
@@ -13,6 +15,7 @@ export default function StepBetting() {
   const { value: balances } = useFirebaseValue('betting/balances');
   const { value: odds } = useFirebaseValue('betting/odds');
   const { value: locked } = useFirebaseValue('betting/locked');
+  const { value: participants } = useFirebaseValue('betting/participants');
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -27,9 +30,21 @@ export default function StepBetting() {
     return t.name || (getPlayerName(t.player1_id) + ' & ' + getPlayerName(t.player2_id));
   };
 
+  const activeCount = playerList.filter(([pid]) => participants?.[pid]).length;
+
+  const toggleParticipant = async (pid) => {
+    await set(beerpongRef(`betting/participants/${pid}`), !participants?.[pid] || null);
+  };
+
+  const toggleAll = async (on) => {
+    const updates = {};
+    for (const [pid] of playerList) updates[`betting/participants/${pid}`] = on || null;
+    await update(beerpongRef(''), updates);
+  };
+
   const handleInitBalances = async () => {
     setBusy(true); setError('');
-    try { await initializeBalances(Object.keys(players || {})); }
+    try { await initializeBalances(Object.keys(players || {}), participants); }
     catch (e) { setError(e.message); }
     finally { setBusy(false); setConfirm(null); }
   };
@@ -64,6 +79,27 @@ export default function StepBetting() {
       </h4>
 
       {error && <p className="form-error" style={{ marginBottom: 12 }}>{error}</p>}
+
+      {/* Step 0: Participants */}
+      <div className="admin-section">
+        <h5 style={{ fontFamily: 'var(--font-heading)', fontSize: 13, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
+          Betting Participants ({activeCount}/{playerList.length})
+        </h5>
+        <div className="btn-row" style={{ marginBottom: 8 }}>
+          <button className="btn btn-secondary btn-small" onClick={() => toggleAll(true)} disabled={busy}>Select All</button>
+          <button className="btn btn-secondary btn-small" onClick={() => toggleAll(false)} disabled={busy}>Deselect All</button>
+        </div>
+        <div className="admin-table">
+          {playerList.map(([pid, p]) => (
+            <div key={pid} className="admin-table-row" style={{ cursor: 'pointer' }} onClick={() => toggleParticipant(pid)}>
+              <span className="admin-table-name">{p.nickname || p.name}</span>
+              <span style={{ color: participants?.[pid] ? 'var(--win-green)' : 'var(--text-muted)', fontFamily: 'var(--font-heading)', fontSize: 13 }}>
+                {participants?.[pid] ? 'IN' : 'OUT'}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* Step 1: Initialize */}
       <div className="admin-section">
@@ -131,7 +167,9 @@ export default function StepBetting() {
       {confirm === 'balances' && (
         <Modal onClose={() => setConfirm(null)} title="Initialize Balances">
           <p style={{ marginBottom: 16, color: 'var(--text-secondary)' }}>
-            {balances ? 'Reset all balances to 10,000 coins? This cannot be undone.' : 'Give each player 10,000 coins?'}
+            {balances
+            ? `Reset balances for ${activeCount} participants to 10,000 coins? This cannot be undone.`
+            : `Give ${activeCount} participants 10,000 coins each?`}
           </p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="btn btn-primary" onClick={handleInitBalances} disabled={busy}>Confirm</button>

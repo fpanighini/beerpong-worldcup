@@ -2,13 +2,27 @@ import { get, set, update, push } from 'firebase/database';
 import { beerpongRef } from '../config/firebase';
 
 const STARTING_BALANCE = 10000;
+const MIN_BET_PERCENT = 0.05; // 5%
+const MAX_BET_PERCENT = 0.50; // 50%
+const ABSOLUTE_MIN_BET = 1;
 
 /**
- * Initialize betting balances for all players.
+ * Get min/max bet limits based on current balance.
  */
-export async function initializeBalances(playerIds) {
+export function getBetLimits(currentBalance) {
+  const minBet = Math.max(ABSOLUTE_MIN_BET, Math.floor(currentBalance * MIN_BET_PERCENT));
+  const maxBet = Math.max(ABSOLUTE_MIN_BET, Math.floor(currentBalance * MAX_BET_PERCENT));
+  return { minBet, maxBet };
+}
+
+/**
+ * Initialize betting balances for active participants only.
+ */
+export async function initializeBalances(playerIds, participants) {
+  const activeIds = playerIds.filter((pid) => participants?.[pid] === true);
+  if (activeIds.length === 0) throw new Error('No betting participants selected');
   const updates = {};
-  for (const pid of playerIds) {
+  for (const pid of activeIds) {
     updates[`betting/balances/${pid}`] = {
       balance: STARTING_BALANCE,
       total_wagered: 0,
@@ -40,6 +54,48 @@ export async function placeBet(playerId, { type, category, matchId, selection, a
     if (lockSnap.val()) throw new Error('Betting is closed for this match');
   }
 
+  // Min/max bet validation
+  const { minBet, maxBet } = getBetLimits(balance.balance);
+  if (amount !== Math.floor(amount)) throw new Error('Bet amount must be a whole number');
+  if (amount < minBet) throw new Error(`Minimum bet is ${minBet} coins (5% of balance)`);
+  if (amount > maxBet) throw new Error(`Maximum bet is ${maxBet} coins (50% of balance)`);
+
+  // Self-bet check: cannot bet on own matches
+  const teamsSnap = await get(beerpongRef('teams'));
+  const teamsData = teamsSnap.val() || {};
+  const ownTeamId = Object.entries(teamsData).find(
+    ([, t]) => t.player1_id === playerId || t.player2_id === playerId
+  )?.[0];
+
+  if (matchId) {
+    const matchSnap = await get(beerpongRef(`matches/${matchId}`));
+    const matchData = matchSnap.val();
+    if (matchData && ownTeamId && (matchData.team1_id === ownTeamId || matchData.team2_id === ownTeamId)) {
+      throw new Error('You cannot bet on your own match');
+    }
+  }
+
+  if (type === 'pre_tournament') {
+    if (category === 'champion' && selection === ownTeamId) {
+      throw new Error('You cannot bet on your own team to win the tournament');
+    }
+    if (category === 'group_winner' && selection === ownTeamId) {
+      throw new Error('You cannot bet on your own team for group winner');
+    }
+    if (category === 'top_scorer' && selection === playerId) {
+      throw new Error('You cannot bet on yourself for top scorer');
+    }
+  }
+
+  // One bet per market per player
+  const allBetsSnap = await get(beerpongRef('betting/bets'));
+  const allBetsData = allBetsSnap.val() || {};
+  const marketKey = matchId ? `${matchId}_${category}` : `pre_${category}`;
+  const duplicate = Object.values(allBetsData).find(
+    (b) => b.player_id === playerId && b.status === 'pending' && b.market_key === marketKey
+  );
+  if (duplicate) throw new Error('You already have a pending bet on this market');
+
   const betData = {
     player_id: playerId,
     type,
@@ -49,6 +105,7 @@ export async function placeBet(playerId, { type, category, matchId, selection, a
     amount,
     odds,
     potential_payout: Math.round(amount * odds * 100) / 100,
+    market_key: marketKey,
     status: 'pending',
     placed_at: Date.now(),
   };

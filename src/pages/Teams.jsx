@@ -7,6 +7,7 @@ import LoadingSpinner from '../components/ui/LoadingSpinner';
 export default function Teams() {
   const { value: teams, loading: teamsLoading } = useFirebaseValue('teams');
   const { value: players, loading: playersLoading } = useFirebaseValue('players');
+  const { value: features } = useFirebaseValue('config/features');
 
   if (teamsLoading || playersLoading) return <LoadingSpinner />;
 
@@ -30,7 +31,7 @@ export default function Teams() {
                     <PlayerAvatar player={p2} size={48} />
                   </div>
                   <h3>{team.name || `${p1?.nickname || '?'} & ${p2?.nickname || '?'}`}</h3>
-                  {team.is_champion_pair && <span className="champion-badge">DEFENDING CHAMPIONS</span>}
+                  {features?.past_champions && team.is_champion_pair && <span className="champion-badge">DEFENDING CHAMPIONS</span>}
                 </Card>
               </Link>
             );
