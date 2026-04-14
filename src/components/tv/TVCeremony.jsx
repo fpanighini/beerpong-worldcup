@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useFirebaseValue } from '../../hooks/useFirebase';
+import { teamLabel } from '../../utils/teamUtils';
 import LoadingSpinner from '../ui/LoadingSpinner';
 
 const styles = {
@@ -153,21 +154,7 @@ export default function TVCeremony({ step = 0 }) {
   const pastChampions = features?.past_champions === true;
   const [throwbackIdx, setThrowbackIdx] = useState(0);
 
-  if (l1 || l2 || l3 || l4) return <LoadingSpinner />;
-
-  const getTeamLabel = (teamId) => {
-    const team = teams?.[teamId];
-    if (!team) return '?';
-    if (team.name) return team.name;
-    const p1 = players?.[team.player1_id]?.nickname || '?';
-    const p2 = players?.[team.player2_id]?.nickname || '?';
-    return `${p1} & ${p2}`;
-  };
-
-  const playerList = players ? Object.entries(players) : [];
-  const currentPlayer = playerList[currentIndex || 0];
-
-  // Step 0: Throwback — cycle through 2025 gallery photos
+  // Compute throwback photos before loading check so useEffect is always called (hooks rules)
   const throwbackPhotos = gallery
     ? Object.values(gallery).filter(i => i.caption?.includes('2025')).sort((a, b) => (a.order || 0) - (b.order || 0))
     : [];
@@ -179,6 +166,17 @@ export default function TVCeremony({ step = 0 }) {
     }, 4000);
     return () => clearInterval(interval);
   }, [step, throwbackPhotos.length]);
+
+  if (l1 || l2 || l3 || l4) return <LoadingSpinner />;
+
+  const getTeamLabel = (teamId) => {
+    const team = teams?.[teamId];
+    if (!team) return '?';
+    return teamLabel(team, players);
+  };
+
+  const playerList = players ? Object.entries(players) : [];
+  const currentPlayer = playerList[currentIndex || 0];
 
   if (step === 0) {
     if (!pastChampions) {
