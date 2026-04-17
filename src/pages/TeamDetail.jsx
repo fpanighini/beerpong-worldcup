@@ -5,6 +5,7 @@ import BackButton from '../components/ui/BackButton';
 import Card from '../components/ui/Card';
 import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import { getTeamPlayerIds, teamLabel } from '../utils/teamUtils';
 
 export default function TeamDetail() {
   const { teamId } = useParams();
@@ -18,7 +19,7 @@ export default function TeamDetail() {
   if (!team) return <p className="empty-state">Team not found.</p>;
 
   const getPlayerName = (id) => players?.[id]?.nickname || players?.[id]?.name || '?';
-  const teamLabel = team.name || `${getPlayerName(team.player1_id)} & ${getPlayerName(team.player2_id)}`;
+  const label = teamLabel(team, players);
 
   // Team's matches
   const teamMatches = matches
@@ -42,12 +43,12 @@ export default function TeamDetail() {
   return (
     <div className="page-team-detail">
       <BackButton />
-      <h2 className="page-title">{teamLabel}</h2>
+      <h2 className="page-title">{label}</h2>
       {features?.past_champions && team.is_champion_pair && <span className="champion-badge" style={{ marginBottom: 16, display: 'inline-block' }}>DEFENDING CHAMPIONS</span>}
 
       <Card>
         <div style={{ display: 'flex', gap: 32, justifyContent: 'center' }}>
-          {[team.player1_id, team.player2_id].map((pid) => (
+          {getTeamPlayerIds(team).map((pid) => (
             <Link key={pid} to={`/players/${pid}`} style={{ color: 'var(--text-accent)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
               <PlayerAvatar player={players?.[pid]} size={64} />
               <span>{getPlayerName(pid)}</span>

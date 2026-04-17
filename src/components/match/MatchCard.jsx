@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { teamLabel } from '../../utils/teamUtils';
 
 /**
  * Match summary card for use in lists.
@@ -9,10 +10,7 @@ export default function MatchCard({ matchId, match, teams, players }) {
 
   const getTeamLabel = (team) => {
     if (!team) return typeof match.label === 'string' ? match.label : '?';
-    if (team.name && typeof team.name === 'string') return team.name;
-    const p1 = players?.[team.player1_id]?.nickname || '?';
-    const p2 = players?.[team.player2_id]?.nickname || '?';
-    return `${p1} & ${p2}`;
+    return teamLabel(team, players);
   };
 
   const statusClass = `match-status-${match.status}`;

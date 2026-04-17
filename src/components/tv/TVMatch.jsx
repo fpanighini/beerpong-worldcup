@@ -1,4 +1,5 @@
 import { useFirebaseValue } from '../../hooks/useFirebase';
+import { getTeamPlayerIds, teamLabel } from '../../utils/teamUtils';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import PlayerAvatar from '../ui/PlayerAvatar';
 import ScoreDisplay from '../match/ScoreDisplay';
@@ -96,10 +97,7 @@ export default function TVMatch({ matchId }) {
     if (!teamId) return 'TBD';
     const team = teams?.[teamId];
     if (!team) return 'TBD';
-    if (team.name) return team.name;
-    const p1 = players?.[team.player1_id]?.nickname || '?';
-    const p2 = players?.[team.player2_id]?.nickname || '?';
-    return `${p1} & ${p2}`;
+    return teamLabel(team, players);
   };
 
   const s1 = match.score?.team1 || 0;
@@ -119,8 +117,7 @@ export default function TVMatch({ matchId }) {
       <div style={styles.scoreRow}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
           <div style={{ display: 'flex', gap: 8 }}>
-            <PlayerAvatar player={players?.[teams?.[match.team1_id]?.player1_id]} size={48} />
-            <PlayerAvatar player={players?.[teams?.[match.team1_id]?.player2_id]} size={48} />
+            {getTeamPlayerIds(teams?.[match.team1_id]).map((pid) => <PlayerAvatar key={pid} player={players?.[pid]} size={48} />)}
           </div>
           <div style={styles.teamName}>{getTeamLabel(match.team1_id)}</div>
         </div>
@@ -131,8 +128,7 @@ export default function TVMatch({ matchId }) {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
           <div style={{ display: 'flex', gap: 8 }}>
-            <PlayerAvatar player={players?.[teams?.[match.team2_id]?.player1_id]} size={48} />
-            <PlayerAvatar player={players?.[teams?.[match.team2_id]?.player2_id]} size={48} />
+            {getTeamPlayerIds(teams?.[match.team2_id]).map((pid) => <PlayerAvatar key={pid} player={players?.[pid]} size={48} />)}
           </div>
           <div style={styles.teamName}>{getTeamLabel(match.team2_id)}</div>
         </div>

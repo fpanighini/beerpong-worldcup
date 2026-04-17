@@ -1,5 +1,6 @@
 import { get, set, update, push } from 'firebase/database';
 import { beerpongRef } from '../config/firebase';
+import { isPlayerOnTeam } from './teamUtils';
 
 const STARTING_BALANCE = 10000;
 const MIN_BET_PERCENT = 0.05; // 5%
@@ -64,7 +65,7 @@ export async function placeBet(playerId, { type, category, matchId, selection, a
   const teamsSnap = await get(beerpongRef('teams'));
   const teamsData = teamsSnap.val() || {};
   const ownTeamId = Object.entries(teamsData).find(
-    ([, t]) => t.player1_id === playerId || t.player2_id === playerId
+    ([, t]) => isPlayerOnTeam(playerId, t)
   )?.[0];
 
   if (matchId) {

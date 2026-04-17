@@ -1,13 +1,9 @@
 import { Link } from 'react-router-dom';
+import { teamLabel } from '../../utils/teamUtils';
 
 export default function GroupTable({ groupName, standings = [], teams, players }) {
   const getTeamLabel = (teamId) => {
-    const team = teams?.[teamId];
-    if (!team) return '?';
-    if (team.name) return team.name;
-    const p1 = players?.[team.player1_id]?.nickname || '?';
-    const p2 = players?.[team.player2_id]?.nickname || '?';
-    return p1 + ' & ' + p2;
+    return teamLabel(teams?.[teamId], players);
   };
 
   const sorted = [...standings].sort((a, b) => {

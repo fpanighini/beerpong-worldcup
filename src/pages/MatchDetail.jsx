@@ -7,6 +7,7 @@ import BackButton from '../components/ui/BackButton';
 import Card from '../components/ui/Card';
 import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import { getTeamPlayerIds, teamLabel } from '../utils/teamUtils';
 
 export default function MatchDetail() {
   const { matchId } = useParams();
@@ -21,17 +22,16 @@ export default function MatchDetail() {
   const team2 = teams?.[match.team2_id];
 
   const getPlayerName = (id) => players?.[id]?.nickname || players?.[id]?.name || '?';
-  const getTeamLabel = (team, teamId) => {
+  const getTeamLabel = (team) => {
     if (!team) return match.label || '?';
-    if (team.name) return team.name;
-    return `${getPlayerName(team.player1_id)} & ${getPlayerName(team.player2_id)}`;
+    return teamLabel(team, players);
   };
 
   // Collect per-player stats
   const playerStats = match.player_stats || {};
   const allPlayerIds = [
-    ...(team1 ? [team1.player1_id, team1.player2_id] : []),
-    ...(team2 ? [team2.player1_id, team2.player2_id] : []),
+    ...getTeamPlayerIds(team1),
+    ...getTeamPlayerIds(team2),
   ];
 
   const handleShare = async () => {
@@ -118,7 +118,7 @@ export default function MatchDetail() {
                 {getTeamLabel(team)}
               </div>
               <div className="admin-table">
-                {[team.player1_id, team.player2_id].map((pid) => (
+                {getTeamPlayerIds(team).map((pid) => (
                   <div key={pid} className="admin-table-row">
                     <div className="admin-table-info" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <PlayerAvatar player={players?.[pid]} size={36} />

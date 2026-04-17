@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { teamLabel } from './teamUtils';
 
 /**
  * Export tournament data to a multi-sheet Excel file.
@@ -9,7 +10,7 @@ export function exportTournamentData({ matches, players, teams, standings, award
   const getPlayerName = (id) => players?.[id]?.nickname || players?.[id]?.name || '?';
   const getTeamLabel = (tid) => {
     const t = teams?.[tid]; if (!t) return '?';
-    return t.name || `${getPlayerName(t.player1_id)} & ${getPlayerName(t.player2_id)}`;
+    return teamLabel(t, players);
   };
 
   // Sheet 1: Matches

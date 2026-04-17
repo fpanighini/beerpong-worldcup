@@ -3,6 +3,8 @@
  * No Firebase imports. All functions take data as arguments.
  */
 
+import { getTeamPlayerIds } from './teamUtils';
+
 const K_FACTOR = 32;
 const DRAW_PROBABILITY = 0.15;
 const OVERROUND = 1.05;
@@ -13,8 +15,9 @@ export function getExpectedScore(eloA, eloB) {
   return 1 / (1 + Math.pow(10, (eloB - eloA) / 400));
 }
 
-export function getTeamElo(player1Elo, player2Elo) {
-  return (player1Elo + player2Elo) / 2;
+export function getTeamElo(...playerElos) {
+  if (playerElos.length === 0) return 1000;
+  return playerElos.reduce((sum, e) => sum + e, 0) / playerElos.length;
 }
 
 export function updateElo(currentElo, expected, actual, cupDiff = 0) {
@@ -32,14 +35,11 @@ export function updateEloAfterMatch(elo, match, teams) {
   const team2 = teams[match.team2_id];
   if (!team1 || !team2) return newElo;
 
-  const team1Elo = getTeamElo(
-    newElo[team1.player1_id] || 1000,
-    newElo[team1.player2_id] || 1000
-  );
-  const team2Elo = getTeamElo(
-    newElo[team2.player1_id] || 1000,
-    newElo[team2.player2_id] || 1000
-  );
+  const t1Pids = getTeamPlayerIds(team1);
+  const t2Pids = getTeamPlayerIds(team2);
+
+  const team1Elo = getTeamElo(...t1Pids.map((pid) => newElo[pid] || 1000));
+  const team2Elo = getTeamElo(...t2Pids.map((pid) => newElo[pid] || 1000));
 
   const expected1 = getExpectedScore(team1Elo, team2Elo);
   const expected2 = 1 - expected1;
@@ -54,10 +54,10 @@ export function updateEloAfterMatch(elo, match, teams) {
   else { actual1 = 0.5; actual2 = 0.5; }
 
   // Update each player's Elo
-  for (const pid of [team1.player1_id, team1.player2_id]) {
+  for (const pid of t1Pids) {
     newElo[pid] = updateElo(newElo[pid] || 1000, expected1, actual1, cupDiff);
   }
-  for (const pid of [team2.player1_id, team2.player2_id]) {
+  for (const pid of t2Pids) {
     newElo[pid] = updateElo(newElo[pid] || 1000, expected2, actual2, -cupDiff);
   }
 
@@ -192,7 +192,7 @@ export function generatePreTournamentOdds(playerElo, teams, groups) {
   const champion = {};
   const teamElos = {};
   for (const [tid, team] of teamEntries) {
-    const te = getTeamElo(playerElo[team.player1_id] || 1000, playerElo[team.player2_id] || 1000);
+    const te = getTeamElo(...getTeamPlayerIds(team).map((pid) => playerElo[pid] || 1000));
     teamElos[tid] = te;
   }
   const totalEloSq = Object.values(teamElos).reduce((s, e) => s + e * e, 0);

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useFirebaseValue } from '../hooks/useFirebase';
+import { getTeamPlayerIds } from '../utils/teamUtils';
 import Card from '../components/ui/Card';
 import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
@@ -21,16 +22,14 @@ export default function Teams() {
       ) : (
         <div className="team-grid">
           {teamList.map(([id, team]) => {
-            const p1 = players?.[team.player1_id];
-            const p2 = players?.[team.player2_id];
+            const pids = getTeamPlayerIds(team);
             return (
               <Link to={`/teams/${id}`} key={id} className="team-card-link">
                 <Card className="team-card">
                   <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 8 }}>
-                    <PlayerAvatar player={p1} size={48} />
-                    <PlayerAvatar player={p2} size={48} />
+                    {pids.map((pid) => <PlayerAvatar key={pid} player={players?.[pid]} size={48} />)}
                   </div>
-                  <h3>{team.name || `${p1?.nickname || '?'} & ${p2?.nickname || '?'}`}</h3>
+                  <h3>{team.name || pids.map((pid) => players?.[pid]?.nickname || '?').join(' & ')}</h3>
                   {features?.past_champions && team.is_champion_pair && <span className="champion-badge">DEFENDING CHAMPIONS</span>}
                 </Card>
               </Link>

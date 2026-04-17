@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useFirebaseValue } from '../hooks/useFirebase';
 import MatchCard from '../components/match/MatchCard';
+import { teamLabel } from '../utils/teamUtils';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 
 const STAGES = [
@@ -24,7 +25,7 @@ export default function Matches() {
   const getTeamLabel = (tid) => {
     const t = teams?.[tid];
     if (!t) return '?';
-    return t.name || (getPlayerName(t.player1_id) + ' & ' + getPlayerName(t.player2_id));
+    return teamLabel(t, players);
   };
 
   const teamList = teams ? Object.entries(teams) : [];

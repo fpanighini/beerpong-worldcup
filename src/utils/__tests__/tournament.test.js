@@ -5,6 +5,7 @@ import {
   generateRoundRobinFixtures, generateSingleEliminationBracket,
   areAllRoundRobinMatchesFinished, areAllQuarterfinalsFinished,
 } from '../tournament';
+import { getTeamPlayerIds } from '../teamUtils';
 
 describe('drawTeams', () => {
   const playerIds = Array.from({ length: 16 }, (_, i) => `p${i + 1}`);
@@ -23,7 +24,7 @@ describe('drawTeams', () => {
 
   it('all players used exactly once', () => {
     const teams = drawTeams(playerIds, { player1Id: 'p1', player2Id: 'p2' });
-    const allPlayerIds = teams.flatMap((t) => [t.player1_id, t.player2_id]);
+    const allPlayerIds = teams.flatMap((t) => getTeamPlayerIds(t));
     expect(new Set(allPlayerIds).size).toBe(16);
     expect(allPlayerIds).toHaveLength(16);
   });
@@ -34,10 +35,22 @@ describe('drawTeams', () => {
     expect(teams.every((t) => !t.is_champion_pair)).toBe(true);
   });
 
-  it('handles odd number of players', () => {
-    const odd = playerIds.slice(0, 15);
-    const teams = drawTeams(odd, null);
-    expect(teams).toHaveLength(7);
+  it('handles 17 players — one team gets 3 players', () => {
+    const ids17 = Array.from({ length: 17 }, (_, i) => `p${i + 1}`);
+    const teams = drawTeams(ids17, null);
+    expect(teams).toHaveLength(8);
+    const allPids = teams.flatMap((t) => getTeamPlayerIds(t));
+    expect(new Set(allPids).size).toBe(17);
+    const tripleTeam = teams.find((t) => t.player3_id);
+    expect(tripleTeam).toBeTruthy();
+  });
+
+  it('handles 18 players — 9 teams of 2', () => {
+    const ids18 = Array.from({ length: 18 }, (_, i) => `p${i + 1}`);
+    const teams = drawTeams(ids18, null);
+    expect(teams).toHaveLength(9);
+    const allPids = teams.flatMap((t) => getTeamPlayerIds(t));
+    expect(new Set(allPids).size).toBe(18);
   });
 });
 

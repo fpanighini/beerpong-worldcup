@@ -33,12 +33,31 @@ export function drawTeams(playerIds, championPair) {
   );
   const shuffled = shuffle(remaining);
 
-  for (let i = 0; i < shuffled.length - 1; i += 2) {
+  // Pair players into teams of 2, with leftover(s) forming a team of 3
+  const leftover = shuffled.length % 2; // 0 or 1 extra player
+  const pairCount = Math.floor(shuffled.length / 2);
+
+  for (let i = 0; i < pairCount; i++) {
     teams.push({
-      player1_id: shuffled[i],
-      player2_id: shuffled[i + 1],
+      player1_id: shuffled[i * 2],
+      player2_id: shuffled[i * 2 + 1],
       is_champion_pair: false,
     });
+  }
+
+  // If there's 1 leftover player, add them as player3 to a random non-champion team
+  if (leftover === 1) {
+    const extraPlayer = shuffled[shuffled.length - 1];
+    const eligibleIndices = teams
+      .map((t, i) => (!t.is_champion_pair && !t.player3_id ? i : -1))
+      .filter((i) => i >= 0);
+    if (eligibleIndices.length > 0) {
+      const idx = eligibleIndices[Math.floor(Math.random() * eligibleIndices.length)];
+      teams[idx].player3_id = extraPlayer;
+    } else {
+      // Fallback: add to any team
+      teams[teams.length - 1].player3_id = extraPlayer;
+    }
   }
 
   return teams;

@@ -6,6 +6,7 @@ import BadgeDisplay from '../components/player/BadgeDisplay';
 import Card from '../components/ui/Card';
 import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import { isPlayerOnTeam, getTeamPlayerIds, teamLabel } from '../utils/teamUtils';
 
 export default function MyPage() {
   const { user } = useAuth();
@@ -22,10 +23,10 @@ export default function MyPage() {
   if (!player || !playerId) return <p className="empty-state">Please log in to see your page.</p>;
 
   // Find my team
-  const myTeam = teams ? Object.entries(teams).find(([, t]) => t.player1_id === playerId || t.player2_id === playerId) : null;
+  const myTeam = teams ? Object.entries(teams).find(([, t]) => isPlayerOnTeam(playerId, t)) : null;
   const myTeamId = myTeam?.[0];
   const myTeamData = myTeam?.[1];
-  const partnerId = myTeamData ? (myTeamData.player1_id === playerId ? myTeamData.player2_id : myTeamData.player1_id) : null;
+  const teammates = myTeamData ? getTeamPlayerIds(myTeamData).filter((pid) => pid !== playerId) : [];
 
   // My matches
   const myMatches = matches && myTeamId
@@ -60,7 +61,7 @@ export default function MyPage() {
             </h3>
             {myTeamData ? (
               <Link to={'/teams/' + myTeamId} style={{ fontSize: 13, color: 'var(--text-accent)' }}>
-                Team: {myTeamData.name || (getPlayerName(playerId) + ' & ' + getPlayerName(partnerId))}
+                Team: {teamLabel(myTeamData, players)}
               </Link>
             ) : null}
             <Link to="/profile/setup" className="btn btn-secondary btn-small" style={{ marginTop: 8 }}>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useFirebaseValue } from '../hooks/useFirebase';
 import { placeBet, getBetLimits } from '../utils/bettingEngine';
+import { isPlayerOnTeam, teamLabel as getTeamLabelUtil } from '../utils/teamUtils';
 import Card from '../components/ui/Card';
 import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
@@ -35,14 +36,14 @@ export default function Betting() {
   const getPlayerName = (id) => players?.[id]?.nickname || players?.[id]?.name || '?';
   const getTeamLabel = (tid) => {
     const t = teams?.[tid]; if (!t) return '?';
-    return t.name || `${getPlayerName(t.player1_id)} & ${getPlayerName(t.player2_id)}`;
+    return getTeamLabelUtil(t, players);
   };
 
   const isParticipant = participants?.[playerId] === true;
 
   // Own team detection for self-bet blocking
   const ownTeamId = teams
-    ? Object.entries(teams).find(([, t]) => t.player1_id === playerId || t.player2_id === playerId)?.[0]
+    ? Object.entries(teams).find(([, t]) => isPlayerOnTeam(playerId, t))?.[0]
     : null;
 
   // Bet limits

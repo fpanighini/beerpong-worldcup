@@ -1,5 +1,6 @@
 import { get, update, remove } from 'firebase/database';
 import { beerpongRef } from '../config/firebase';
+import { getTeamPlayerIds } from './teamUtils';
 
 /**
  * Remove a badge from a player.
@@ -25,7 +26,7 @@ export async function checkAndAwardBadges(matchId, match, teams, config) {
   const winningTeam = winnerId === match.team1_id ? team1 : winnerId === match.team2_id ? team2 : null;
   const losingTeam = winnerId === match.team1_id ? team2 : winnerId === match.team2_id ? team1 : null;
 
-  const winningPlayers = winningTeam ? [winningTeam.player1_id, winningTeam.player2_id] : [];
+  const winningPlayers = winningTeam ? getTeamPlayerIds(winningTeam) : [];
   const losingScore = winnerId === match.team1_id ? s2 : s1;
 
   // Hat Trick: 3+ cups in a single match
@@ -76,12 +77,16 @@ export async function checkAndAwardBadges(matchId, match, teams, config) {
   // Solo Carry: one player scored all team's cups in a winning match
   if (winnerId && winningTeam) {
     const winScore = winnerId === match.team1_id ? s1 : s2;
-    const p1Cups = playerStats[winningTeam.player1_id]?.cups_scored || 0;
-    const p2Cups = playerStats[winningTeam.player2_id]?.cups_scored || 0;
+    const wPids = getTeamPlayerIds(winningTeam);
 
     let soloCarrier = null;
-    if (p1Cups === winScore && p2Cups === 0) soloCarrier = winningTeam.player1_id;
-    if (p2Cups === winScore && p1Cups === 0) soloCarrier = winningTeam.player2_id;
+    for (const pid of wPids) {
+      const cups = playerStats[pid]?.cups_scored || 0;
+      if (cups === winScore && wPids.every((other) => other === pid || (playerStats[other]?.cups_scored || 0) === 0)) {
+        soloCarrier = pid;
+        break;
+      }
+    }
 
     if (soloCarrier) {
       const badgePath = `badges/${soloCarrier}/solo_carry`;

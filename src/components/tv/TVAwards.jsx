@@ -1,4 +1,5 @@
 import { useFirebaseValue } from '../../hooks/useFirebase';
+import { teamLabel } from '../../utils/teamUtils';
 import LoadingSpinner from '../ui/LoadingSpinner';
 
 const AWARD_CONFIG = [
@@ -31,8 +32,7 @@ export default function TVAwards() {
   const getTeamLabel = (tid) => {
     const t = teams?.[tid];
     if (!t) return '?';
-    if (t.name) return t.name;
-    return (players?.[t.player1_id]?.nickname || '?') + ' & ' + (players?.[t.player2_id]?.nickname || '?');
+    return teamLabel(t, players);
   };
 
   const activeAwards = AWARD_CONFIG.filter(a => awards?.[a.key]);

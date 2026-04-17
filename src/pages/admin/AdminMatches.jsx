@@ -6,6 +6,7 @@ import { startMatch, sinkCup, undoLastCup, endMatch, pauseTimer, resumeTimer, re
 import { countRemaining } from '../../utils/cupLayout';
 import { lockMatchBetting, lockPreTournament, resolveMatchBets, writeOdds, writeEloRatings } from '../../utils/bettingEngine';
 import { generateMatchOdds, getTeamElo, updateEloAfterMatch } from '../../utils/oddsEngine';
+import { teamLabel, getTeamPlayerIds } from '../../utils/teamUtils';
 import {
   recalculateAndWriteStandings, recalculateAndWriteRoundRobinStandings,
   populateKnockoutTeams, populateKnockoutFromSemis, populateKnockoutFromQuarters,
@@ -70,11 +71,7 @@ export default function AdminMatches() {
 
   const getTeamLabel = (teamId) => {
     if (!teamId) return '?';
-    const team = teams?.[teamId];
-    if (!team) return '?';
-    const name = team.name;
-    if (name && typeof name === 'string' && name.length > 0) return name;
-    return getPlayerName(team.player1_id) + ' & ' + getPlayerName(team.player2_id);
+    return teamLabel(teams?.[teamId], players);
   };
 
   const upcomingMatches = matchList.filter(([, m]) => m.status === 'upcoming' && m.team1_id && m.team2_id);
@@ -92,11 +89,12 @@ export default function AdminMatches() {
         const t1 = teams?.[match.team1_id];
         const t2 = teams?.[match.team2_id];
         if (t1 && t2 && elo) {
-          const t1Elo = getTeamElo(elo[t1.player1_id] || 1000, elo[t1.player2_id] || 1000);
-          const t2Elo = getTeamElo(elo[t2.player1_id] || 1000, elo[t2.player2_id] || 1000);
+          const t1Pids = getTeamPlayerIds(t1);
+          const t2Pids = getTeamPlayerIds(t2);
+          const t1Elo = getTeamElo(...t1Pids.map((pid) => elo[pid] || 1000));
+          const t2Elo = getTeamElo(...t2Pids.map((pid) => elo[pid] || 1000));
           const drawsPossible = match.stage === 'group' || match.stage === 'round_robin';
-          const mOdds = generateMatchOdds(t1Elo, t2Elo, drawsPossible,
-            [t1.player1_id, t1.player2_id], [t2.player1_id, t2.player2_id], elo);
+          const mOdds = generateMatchOdds(t1Elo, t2Elo, drawsPossible, t1Pids, t2Pids, elo);
           await writeOdds('match/' + matchId, mOdds);
         }
         await lockMatchBetting(matchId);
@@ -257,10 +255,7 @@ export default function AdminMatches() {
     const attackingTeamId = side === 'team1' ? selectedMatch.team2_id : selectedMatch.team1_id;
     const team = teams?.[attackingTeamId];
     if (!team) return [];
-    return [
-      { id: team.player1_id, name: getPlayerName(team.player1_id) },
-      { id: team.player2_id, name: getPlayerName(team.player2_id) },
-    ];
+    return getTeamPlayerIds(team).map((pid) => ({ id: pid, name: getPlayerName(pid) }));
   };
 
   return (
@@ -433,8 +428,8 @@ export default function AdminMatches() {
                   const t1 = teams?.[m.team1_id];
                   const t2 = teams?.[m.team2_id];
                   const stats = {};
-                  if (t1) { stats[t1.player1_id] = { cups_scored: 0 }; stats[t1.player2_id] = { cups_scored: 0 }; }
-                  if (t2) { stats[t2.player1_id] = { cups_scored: 0 }; stats[t2.player2_id] = { cups_scored: 0 }; }
+                  for (const pid of getTeamPlayerIds(t1)) stats[pid] = { cups_scored: 0 };
+                  for (const pid of getTeamPlayerIds(t2)) stats[pid] = { cups_scored: 0 };
                   setRetroStats(stats);
                 }}
               >

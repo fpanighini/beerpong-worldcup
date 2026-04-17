@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFirebaseValue } from '../hooks/useFirebase';
+import { teamLabel, isPlayerOnTeam } from '../utils/teamUtils';
 import { exportTournamentData } from '../utils/excelExport';
 import Card from '../components/ui/Card';
 import PlayerAvatar from '../components/ui/PlayerAvatar';
@@ -21,10 +22,7 @@ export default function Stats() {
   const matchList = Object.entries(matches || {});
   const getPlayerName = (id) => players?.[id]?.nickname || players?.[id]?.name || '?';
   const getTeamLabel = (teamId) => {
-    const team = teams?.[teamId];
-    if (!team) return '?';
-    if (team.name) return team.name;
-    return `${getPlayerName(team.player1_id)} & ${getPlayerName(team.player2_id)}`;
+    return teamLabel(teams?.[teamId], players);
   };
 
   // Top scorers
@@ -118,7 +116,7 @@ export default function Stats() {
           const getPlayerStats = (pid) => {
             let cups = 0, mt = 0, wins = 0;
             // Find this player's team
-            const playerTeamId = Object.entries(teams || {}).find(([, t]) => t.player1_id === pid || t.player2_id === pid)?.[0];
+            const playerTeamId = Object.entries(teams || {}).find(([, t]) => isPlayerOnTeam(pid, t))?.[0];
             for (const [, m] of Object.entries(matches || {})) {
               if (m.status !== 'finished') continue;
               if (m.player_stats?.[pid]) {

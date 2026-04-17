@@ -1,4 +1,5 @@
 import { useFirebaseValue } from '../../hooks/useFirebase';
+import { teamLabel } from '../../utils/teamUtils';
 import LoadingSpinner from '../ui/LoadingSpinner';
 
 const styles = {
@@ -124,10 +125,7 @@ export default function TVStandings() {
   const getTeamLabel = (teamId) => {
     const team = teams?.[teamId];
     if (!team) return '?';
-    if (team.name) return team.name;
-    const p1 = players?.[team.player1_id]?.nickname || '?';
-    const p2 = players?.[team.player2_id]?.nickname || '?';
-    return `${p1} & ${p2}`;
+    return teamLabel(team, players);
   };
 
   // Round robin: single standings table

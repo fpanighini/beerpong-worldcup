@@ -8,6 +8,7 @@ import {
   generateRoundRobinFixtures, generateSingleEliminationBracket,
 } from '../../../utils/tournament';
 import { getFormatConfig } from '../../../utils/formatConfig';
+import { teamLabel } from '../../../utils/teamUtils';
 import Modal from '../../../components/ui/Modal';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 
@@ -31,12 +32,8 @@ export default function StepFixtures() {
   const teamList = teams ? Object.entries(teams) : [];
   const matchList = matches ? Object.entries(matches) : [];
 
-  const getPlayerName = (id) => players?.[id]?.nickname || players?.[id]?.name || '?';
   const getTeamLabel = (teamId) => {
-    const team = teams?.[teamId];
-    if (!team) return '?';
-    if (team.name) return team.name;
-    return getPlayerName(team.player1_id) + ' & ' + getPlayerName(team.player2_id);
+    return teamLabel(teams?.[teamId], players);
   };
 
   // ---- Groups+Knockout handlers ----

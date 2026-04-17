@@ -4,6 +4,7 @@ import { beerpongRef } from '../../../config/firebase';
 import { useFirebaseValue } from '../../../hooks/useFirebase';
 import { generatePreTournamentOdds } from '../../../utils/oddsEngine';
 import { initializeBalances, writeOdds, writeEloRatings, lockPreTournament } from '../../../utils/bettingEngine';
+import { teamLabel } from '../../../utils/teamUtils';
 import Modal from '../../../components/ui/Modal';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 
@@ -27,7 +28,7 @@ export default function StepBetting() {
   const getPlayerName = (id) => players?.[id]?.nickname || players?.[id]?.name || '?';
   const getTeamLabel = (tid) => {
     const t = teams?.[tid]; if (!t) return '?';
-    return t.name || (getPlayerName(t.player1_id) + ' & ' + getPlayerName(t.player2_id));
+    return teamLabel(t, players);
   };
 
   const activeCount = playerList.filter(([pid]) => participants?.[pid]).length;

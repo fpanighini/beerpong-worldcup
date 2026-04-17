@@ -3,6 +3,7 @@ import { set, remove, update } from 'firebase/database';
 import { beerpongRef } from '../../../config/firebase';
 import { useFirebaseValue } from '../../../hooks/useFirebase';
 import { drawTeams, writeTeamDraw } from '../../../utils/tournament';
+import { getTeamPlayerIds } from '../../../utils/teamUtils';
 import Modal from '../../../components/ui/Modal';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 
@@ -111,7 +112,7 @@ export default function StepTeams() {
           {teamList.map(([id, team]) => (
             <div key={id} className="draw-team-pair">
               <span className="team-players">
-                {getPlayerName(team.player1_id)} & {getPlayerName(team.player2_id)}
+                {getTeamPlayerIds(team).map((pid) => getPlayerName(pid)).join(' & ')}
                 {pastChampions && team.is_champion_pair && <span className="champion-badge" style={{ marginLeft: 8 }}>CHAMPS</span>}
               </span>
               <input

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { set } from 'firebase/database';
 import { beerpongRef } from '../../../config/firebase';
 import { useFirebaseValue } from '../../../hooks/useFirebase';
+import { teamLabel } from '../../../utils/teamUtils';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 
 const CEREMONY_STEPS = [
@@ -39,12 +40,8 @@ export default function TVController() {
   const matchList = matches ? Object.entries(matches) : [];
   const currentView = ceremony?.tv_current_view || 'welcome';
 
-  const getPlayerName = (id) => players?.[id]?.nickname || players?.[id]?.name || '?';
   const getTeamLabel = (teamId) => {
-    const team = teams?.[teamId];
-    if (!team) return '?';
-    if (team.name) return team.name;
-    return getPlayerName(team.player1_id) + ' & ' + getPlayerName(team.player2_id);
+    return teamLabel(teams?.[teamId], players);
   };
 
   // ---- Ceremony logic ----

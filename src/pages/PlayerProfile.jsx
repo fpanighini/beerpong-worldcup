@@ -5,6 +5,7 @@ import BackButton from '../components/ui/BackButton';
 import Card from '../components/ui/Card';
 import PlayerAvatar from '../components/ui/PlayerAvatar';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import { isPlayerOnTeam } from '../utils/teamUtils';
 
 export default function PlayerProfile() {
   const { playerId } = useParams();
@@ -19,7 +20,7 @@ export default function PlayerProfile() {
 
   // Find player's team
   const playerTeam = teams
-    ? Object.entries(teams).find(([, t]) => t.player1_id === playerId || t.player2_id === playerId)
+    ? Object.entries(teams).find(([, t]) => isPlayerOnTeam(playerId, t))
     : null;
   const teamId = playerTeam?.[0];
 

@@ -1,5 +1,6 @@
 import { set } from 'firebase/database';
 import { beerpongRef } from '../config/firebase';
+import { getTeamPlayerIds, isPlayerOnTeam } from './teamUtils';
 
 /**
  * Calculate and write all awards at end of tournament.
@@ -42,18 +43,16 @@ export async function calculateAwards(matches, players, teams, bettingBalances) 
     const finalistTeam1 = teams[final.team1_id];
     const finalistTeam2 = teams[final.team2_id];
     const finalistIds = [
-      ...(finalistTeam1 ? [finalistTeam1.player1_id, finalistTeam1.player2_id] : []),
-      ...(finalistTeam2 ? [finalistTeam2.player1_id, finalistTeam2.player2_id] : []),
+      ...getTeamPlayerIds(finalistTeam1),
+      ...getTeamPlayerIds(finalistTeam2),
     ];
 
     let bestScore = -1;
     for (const pid of finalistIds) {
       const totalCups = playerCups[pid] || 0;
       const finalCups = final.player_stats?.[pid]?.cups_scored || 0;
-      const isWinner = final.winner_id && (
-        (final.winner_id === final.team1_id && (finalistTeam1?.player1_id === pid || finalistTeam1?.player2_id === pid)) ||
-        (final.winner_id === final.team2_id && (finalistTeam2?.player1_id === pid || finalistTeam2?.player2_id === pid))
-      );
+      const winnerTeam = final.winner_id === final.team1_id ? finalistTeam1 : final.winner_id === final.team2_id ? finalistTeam2 : null;
+      const isWinner = winnerTeam && isPlayerOnTeam(pid, winnerTeam);
       const score = (totalCups * 0.4) + (finalCups * 0.4) + ((isWinner ? 1 : 0) * 0.2);
       if (score > bestScore) {
         bestScore = score;
