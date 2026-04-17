@@ -60,7 +60,7 @@ const styles = {
     marginBottom: 32,
   },
   cupSection: {
-    transform: 'scale(2)',
+    transform: 'scale(1.4)',
     transformOrigin: 'center center',
   },
   timer: {
