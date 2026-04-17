@@ -4,7 +4,7 @@ import { useFirebaseValue } from '../../hooks/useFirebase';
 import { beerpongRef } from '../../config/firebase';
 import { startMatch, sinkCup, undoLastCup, endMatch, pauseTimer, resumeTimer, retroactiveEntry, applyRerack } from '../../utils/matchEngine';
 import { countRemaining } from '../../utils/cupLayout';
-import { lockMatchBetting, lockPreTournament, resolveMatchBets, writeOdds, writeEloRatings } from '../../utils/bettingEngine';
+import { lockMatchBetting, lockPreTournament, resolveMatchBets, writeOdds, writeEloRatings, generateAllUpcomingOdds } from '../../utils/bettingEngine';
 import { generateMatchOdds, getTeamElo, updateEloAfterMatch } from '../../utils/oddsEngine';
 import { teamLabel, getTeamPlayerIds } from '../../utils/teamUtils';
 import {
@@ -86,17 +86,8 @@ export default function AdminMatches() {
       const hasTimer = match.stage === 'group' || match.stage === 'round_robin';
       const timerMin = hasTimer ? (config?.timer_default_minutes || 20) : null;
       try {
-        const t1 = teams?.[match.team1_id];
-        const t2 = teams?.[match.team2_id];
-        if (t1 && t2 && elo) {
-          const t1Pids = getTeamPlayerIds(t1);
-          const t2Pids = getTeamPlayerIds(t2);
-          const t1Elo = getTeamElo(...t1Pids.map((pid) => elo[pid] || 1000));
-          const t2Elo = getTeamElo(...t2Pids.map((pid) => elo[pid] || 1000));
-          const drawsPossible = match.stage === 'group' || match.stage === 'round_robin';
-          const mOdds = generateMatchOdds(t1Elo, t2Elo, drawsPossible, t1Pids, t2Pids, elo);
-          await writeOdds('match/' + matchId, mOdds);
-        }
+        // Refresh odds for all upcoming matches (Elo may have changed)
+        await generateAllUpcomingOdds(matches, teams, elo);
         await lockMatchBetting(matchId);
         await lockPreTournament(); // Always lock pre-tournament when any match starts
       } catch (e) { console.warn('Betting setup error:', e); }

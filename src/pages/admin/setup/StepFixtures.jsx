@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { remove, update } from 'firebase/database';
+import { get, remove, update } from 'firebase/database';
 import { beerpongRef } from '../../../config/firebase';
 import { useFirebaseValue } from '../../../hooks/useFirebase';
 import {
@@ -7,6 +7,7 @@ import {
   writeGroupDraw, writeFixtures,
   generateRoundRobinFixtures, generateSingleEliminationBracket,
 } from '../../../utils/tournament';
+import { generateAllUpcomingOdds } from '../../../utils/bettingEngine';
 import { getFormatConfig } from '../../../utils/formatConfig';
 import { teamLabel } from '../../../utils/teamUtils';
 import Modal from '../../../components/ui/Modal';
@@ -83,6 +84,9 @@ export default function StepFixtures() {
       const fixturesB = generateGroupFixtures(groupBTeams, 'groupB', fixturesA.length + 1);
       const knockout = generateKnockoutFixtures(fixturesA.length + fixturesB.length + 1);
       await writeFixtures([...fixturesA, ...fixturesB, ...knockout]);
+      // Generate odds for all matches with known teams
+      const [matchSnap, eloSnap] = await Promise.all([get(beerpongRef('matches')), get(beerpongRef('elo'))]);
+      await generateAllUpcomingOdds(matchSnap.val(), teams, eloSnap.val());
     } catch (err) {
       setError(err.message);
     } finally {
@@ -102,6 +106,8 @@ export default function StepFixtures() {
       const orderedTeamIds = seedOrder || teamList.map(([id]) => id);
       const bracket = generateSingleEliminationBracket(orderedTeamIds, 1);
       await writeFixtures(bracket);
+      const [matchSnap, eloSnap] = await Promise.all([get(beerpongRef('matches')), get(beerpongRef('elo'))]);
+      await generateAllUpcomingOdds(matchSnap.val(), teams, eloSnap.val());
     } catch (err) {
       setError(err.message);
     } finally {
@@ -121,6 +127,8 @@ export default function StepFixtures() {
       const allTeamIds = teamList.map(([id]) => id);
       const fixtures = generateRoundRobinFixtures(allTeamIds, 1);
       await writeFixtures(fixtures);
+      const [matchSnap, eloSnap] = await Promise.all([get(beerpongRef('matches')), get(beerpongRef('elo'))]);
+      await generateAllUpcomingOdds(matchSnap.val(), teams, eloSnap.val());
     } catch (err) {
       setError(err.message);
     } finally {

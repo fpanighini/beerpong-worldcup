@@ -1,6 +1,7 @@
 import { get, set, update, push } from 'firebase/database';
 import { beerpongRef } from '../config/firebase';
-import { isPlayerOnTeam } from './teamUtils';
+import { isPlayerOnTeam, getTeamPlayerIds } from './teamUtils';
+import { generateMatchOdds, getTeamElo } from './oddsEngine';
 
 const STARTING_BALANCE = 10000;
 const MIN_BET_PERCENT = 0.05; // 5%
@@ -256,4 +257,27 @@ export async function writeOdds(path, odds) {
  */
 export async function writeEloRatings(eloMap) {
   await set(beerpongRef('elo'), eloMap);
+}
+
+/**
+ * Generate and write odds for all upcoming matches that have both teams assigned.
+ */
+export async function generateAllUpcomingOdds(matches, teams, elo) {
+  if (!matches || !teams) return;
+  const updates = {};
+  for (const [matchId, match] of Object.entries(matches)) {
+    if (match.status !== 'upcoming') continue;
+    const t1 = teams[match.team1_id];
+    const t2 = teams[match.team2_id];
+    if (!t1 || !t2) continue;
+    const t1Pids = getTeamPlayerIds(t1);
+    const t2Pids = getTeamPlayerIds(t2);
+    const t1Elo = getTeamElo(...t1Pids.map((pid) => elo?.[pid] || 1000));
+    const t2Elo = getTeamElo(...t2Pids.map((pid) => elo?.[pid] || 1000));
+    const drawsPossible = match.stage === 'group' || match.stage === 'round_robin';
+    updates[`betting/odds/match/${matchId}`] = generateMatchOdds(t1Elo, t2Elo, drawsPossible, t1Pids, t2Pids, elo || {});
+  }
+  if (Object.keys(updates).length > 0) {
+    await update(beerpongRef(''), updates);
+  }
 }
