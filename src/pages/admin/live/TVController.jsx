@@ -111,8 +111,14 @@ export default function TVController() {
   };
 
   // ---- Match Day logic ----
+  const liveMatch = matchList.find(([, m]) => m.status === 'live');
+
   const handleViewPill = (view) => {
     set(beerpongRef('ceremony/tv_current_view'), view);
+    // Auto-select the live match when switching to match view
+    if (view === 'match' && liveMatch) {
+      set(beerpongRef('ceremony/tv_match_id'), liveMatch[0]);
+    }
   };
 
   const handlePreMatchHype = () => {
@@ -269,7 +275,10 @@ export default function TVController() {
           {currentView === 'match' && (
             <div className="admin-section-row" style={{ marginTop: 8 }}>
               <label>Match</label>
-              <select onChange={(e) => set(beerpongRef('ceremony/tv_match_id'), e.target.value || null)}>
+              <select
+                value={ceremony?.tv_match_id || ''}
+                onChange={(e) => set(beerpongRef('ceremony/tv_match_id'), e.target.value || null)}
+              >
                 <option value="">-- Select match --</option>
                 {matchList.filter(([, m]) => m.status === 'live' || m.status === 'upcoming').map(([id, m]) => (
                   <option key={id} value={id}>
