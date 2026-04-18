@@ -323,7 +323,7 @@ export default function Betting() {
                   </div>
                   <div className="betting-bet-numbers">
                     <span>{bet.amount} coins @ {Number(bet.odds || 0).toFixed(2)}x</span>
-                    <span className={`match-badge match-status-${bet.status === 'won' ? 'finished' : bet.status === 'lost' ? 'upcoming' : 'live'}`}>
+                    <span className={`match-badge match-status-${bet.status === 'won' ? 'finished' : bet.status === 'lost' ? 'upcoming' : 'pending'}`}>
                       {bet.status === 'won' ? `WON +${bet.payout}` : (bet.status || 'pending').toUpperCase()}
                     </span>
                   </div>
@@ -381,7 +381,7 @@ export default function Betting() {
                   </div>
                   <div className="betting-bet-numbers">
                     <span>{bet.amount} @ {Number(bet.odds || 0).toFixed(2)}x</span>
-                    <span className={`match-badge match-status-${bet.status === 'won' ? 'finished' : bet.status === 'lost' ? 'upcoming' : 'live'}`}>
+                    <span className={`match-badge match-status-${bet.status === 'won' ? 'finished' : bet.status === 'lost' ? 'upcoming' : 'pending'}`}>
                       {(bet.status || 'pending').toUpperCase()}
                     </span>
                   </div>
