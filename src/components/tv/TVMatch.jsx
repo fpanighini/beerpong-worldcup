@@ -20,7 +20,7 @@ const styles = {
     overflow: 'hidden',
   },
   stage: {
-    fontSize: 28,
+    fontSize: 36,
     textTransform: 'uppercase',
     letterSpacing: 4,
     color: '#d4af37',
@@ -34,20 +34,20 @@ const styles = {
     marginBottom: 32,
   },
   teamName: {
-    fontSize: 48,
+    fontSize: 56,
     fontWeight: 700,
     textTransform: 'uppercase',
     minWidth: 320,
     textAlign: 'center',
   },
   score: {
-    fontSize: 120,
+    fontSize: 140,
     fontWeight: 900,
     letterSpacing: 8,
     color: '#d4af37',
   },
   separator: {
-    fontSize: 120,
+    fontSize: 140,
     fontWeight: 300,
     color: '#555',
     margin: '0 24px',
@@ -64,7 +64,7 @@ const styles = {
     transformOrigin: 'center center',
   },
   timer: {
-    fontSize: 64,
+    fontSize: 72,
     fontWeight: 700,
     color: '#fff',
   },
