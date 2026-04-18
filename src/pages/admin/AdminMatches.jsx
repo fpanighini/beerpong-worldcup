@@ -152,10 +152,11 @@ export default function AdminMatches() {
       // Resolve bets
       await resolveMatchBets(matchId, finishedMatch, freshTeams, players).catch(e => console.warn('Bet resolution error:', e));
 
-      // Update Elo
+      // Update Elo and refresh odds for upcoming matches
       if (freshElo) {
         const newElo = updateEloAfterMatch(freshElo, finishedMatch, freshTeams);
         await writeEloRatings(newElo).catch(e => console.warn('Elo update error:', e));
+        await generateAllUpcomingOdds(allMatchesObj, freshTeams, newElo).catch(e => console.warn('Odds refresh error:', e));
       }
 
       // Recalculate standings for group matches
