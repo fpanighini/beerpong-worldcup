@@ -78,6 +78,11 @@ export default function AdminMatches() {
   const liveMatches = matchList.filter(([, m]) => m.status === 'live');
   const finishedMatches = matchList.filter(([, m]) => m.status === 'finished').sort((a, b) => (b[1].order || 0) - (a[1].order || 0));
 
+  // Auto-select the live match when there's exactly one
+  if (liveMatches.length === 1 && selectedMatchId !== liveMatches[0][0] && !selectedMatch) {
+    setSelectedMatchId(liveMatches[0][0]);
+  }
+
   const handleStartMatch = async (matchId) => {
     setError('');
     setBusy(true);
