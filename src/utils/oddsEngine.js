@@ -5,9 +5,11 @@
 
 import { getTeamPlayerIds } from './teamUtils';
 
-const K_FACTOR = 32;
+const K_FACTOR = 48;
 const DRAW_PROBABILITY = 0.15;
 const OVERROUND = 1.05;
+// Smaller divisor = Elo differences have more impact on odds (standard chess uses 400)
+const ODDS_ELO_DIVISOR = 200;
 
 // ---- Elo Core ----
 
@@ -87,7 +89,8 @@ function poissonPmf(k, lambda) {
  * Generate odds for all 6 pre-match markets.
  */
 export function generateMatchOdds(team1Elo, team2Elo, isGroupStage = true, team1Players = [], team2Players = [], playerElo = {}) {
-  const pA = getExpectedScore(team1Elo, team2Elo);
+  // Use amplified Elo diff for odds so small rating gaps produce meaningful odds
+  const pA = 1 / (1 + Math.pow(10, (team2Elo - team1Elo) / ODDS_ELO_DIVISOR));
   const pB = 1 - pA;
 
   // Adjust for draw probability (group stage only)
