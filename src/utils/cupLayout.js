@@ -32,6 +32,23 @@ export const FORMATIONS = {
       { row: 1, col: 0 }, { row: 1, col: 1 },
     ],
   },
+  inverted_triangle_3: {
+    name: 'Inverted Triangle',
+    cups: 3,
+    positions: [
+      { row: 0, col: 0 }, { row: 0, col: 1 },
+      { row: 1, col: 0.5 },
+    ],
+  },
+  inverted_triangle_6: {
+    name: 'Inverted Triangle (6)',
+    cups: 6,
+    positions: [
+      { row: 0, col: 0 }, { row: 0, col: 1 }, { row: 0, col: 2 },
+      { row: 1, col: 0.5 }, { row: 1, col: 1.5 },
+      { row: 2, col: 1 },
+    ],
+  },
   diamond: {
     name: 'Diamond',
     cups: 4,
