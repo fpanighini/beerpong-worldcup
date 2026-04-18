@@ -333,6 +333,17 @@ export default function AdminMatches() {
               </div>
             ) : null}
 
+            {!pendingCup && selectedMatch.player_stats && (
+              <div style={{ display: 'flex', gap: 24, justifyContent: 'center', margin: '12px 0', fontSize: 13, color: 'var(--text-secondary)' }}>
+                {Object.entries(selectedMatch.player_stats)
+                  .filter(([, s]) => s.cups_scored > 0)
+                  .sort((a, b) => b[1].cups_scored - a[1].cups_scored)
+                  .map(([pid, s]) => (
+                    <span key={pid}>{getPlayerName(pid)}: <strong style={{ color: 'var(--gold)' }}>{s.cups_scored}</strong></span>
+                  ))}
+              </div>
+            )}
+
             {!pendingCup && (
               <div className="scoring-footer">
                 <button className="btn btn-secondary" onClick={handleUndo}>Undo</button>
