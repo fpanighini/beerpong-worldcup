@@ -39,7 +39,6 @@ export async function sinkCup(matchId, side, cupIndex, playerId) {
   if (!match) throw new Error('Match not found');
 
   const attackingSide = side; // the side whose cup was sunk (defending side's cups)
-  const currentScore = match.score || { team1: 0, team2: 0 };
   // When team2 attacks, they sink team1's cups → team2 scores
   const scoringSide = attackingSide === 'team1' ? 'team2' : 'team1';
 
@@ -53,10 +52,18 @@ export async function sinkCup(matchId, side, cupIndex, playerId) {
     timestamp: Date.now(),
   };
 
-  const newScore = { ...currentScore };
-  newScore[scoringSide] = (newScore[scoringSide] || 0) + 1;
-
   const playerCups = match.player_stats?.[playerId]?.cups_scored || 0;
+
+  // Mark the cup as sunk first
+  const cups = { ...match.cups };
+  if (!cups[attackingSide]) cups[attackingSide] = {};
+  cups[attackingSide] = { ...cups[attackingSide], [cupIndex]: { sunk: true, sunk_by: playerId, sunk_at: Date.now() } };
+
+  // Derive score from cup state (avoids race conditions with undo)
+  const newScore = {
+    team1: NUM_CUPS - countRemaining(cups.team2),
+    team2: NUM_CUPS - countRemaining(cups.team1),
+  };
 
   const updates = {
     [`matches/${matchId}/cups/${attackingSide}/${cupIndex}/sunk`]: true,
@@ -70,9 +77,7 @@ export async function sinkCup(matchId, side, cupIndex, playerId) {
   await update(beerpongRef(''), updates);
 
   // Check if all cups on this side are sunk
-  const cups = match.cups?.[attackingSide] || {};
-  const remainingBefore = countRemaining(cups);
-  return remainingBefore <= 1; // this was the last cup
+  return countRemaining(cups[attackingSide]) === 0;
 }
 
 /**
@@ -96,11 +101,17 @@ export async function undoLastCup(matchId) {
   if (lastSunkIndex === -1) return; // nothing to undo
 
   const event = events[lastSunkIndex];
-  const currentScore = match.score || { team1: 0, team2: 0 };
-  const newScore = { ...currentScore };
-  newScore[event.scoring_side] = Math.max(0, (newScore[event.scoring_side] || 0) - 1);
-
   const playerCups = match.player_stats?.[event.player_id]?.cups_scored || 0;
+
+  // Unsink the cup and derive score from cup state (avoids race conditions)
+  const cups = { ...match.cups };
+  if (cups[event.cup_side]) {
+    cups[event.cup_side] = { ...cups[event.cup_side], [event.cup_index]: { sunk: false, sunk_by: null, sunk_at: null } };
+  }
+  const newScore = {
+    team1: NUM_CUPS - countRemaining(cups.team2),
+    team2: NUM_CUPS - countRemaining(cups.team1),
+  };
 
   const updates = {
     [`matches/${matchId}/cups/${event.cup_side}/${event.cup_index}/sunk`]: false,
